@@ -87,8 +87,8 @@ DEFAULT_DRIVERS = [
         "address": "Yangon",
         "nrc": "12/OKK(N)000001",
         "photo_data": "",
-        "lat": 16.842,
-        "lng": 96.178,
+        "lat": 16.852,
+        "lng": 96.192,
         "vehicle": "Taxi",
         "payments": {
             "KPay": "09880163068",
@@ -110,8 +110,8 @@ DEFAULT_DRIVERS = [
         "address": "Yangon",
         "nrc": "12/TGG(N)000002",
         "photo_data": "",
-        "lat": 16.828,
-        "lng": 96.166,
+        "lat": 16.835,
+        "lng": 96.175,
         "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001102",
@@ -133,8 +133,8 @@ DEFAULT_DRIVERS = [
         "address": "Yangon",
         "nrc": "12/SCL(N)000003",
         "photo_data": "",
-        "lat": 16.805,
-        "lng": 96.155,
+        "lat": 16.812,
+        "lng": 96.165,
         "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001103",
@@ -156,8 +156,8 @@ DEFAULT_DRIVERS = [
         "address": "Yangon",
         "nrc": "12/MGD(N)000004",
         "photo_data": "",
-        "lat": 16.782,
-        "lng": 96.158,
+        "lat": 16.790,
+        "lng": 96.155,
         "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001104",
@@ -329,7 +329,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       border-radius: 10px; font-size: 13px; background: var(--card); color: var(--text);
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--grab); }
-    #map { height: 280px; border-radius: 14px; border: 1px solid var(--border); }
+    #map { height: 290px; border-radius: 14px; border: 1px solid var(--border); }
+
+    .live-banner {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: var(--grab-soft); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 700; display: none;
+    }
+    .live-sub { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 4px; }
 
     .pay-info {
       margin-top: 8px; background: var(--grab-soft); border: 1px solid var(--border);
@@ -341,7 +348,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .fare-box strong { font-size: 20px; color: var(--grab-dark); }
 
-    /* Strict isolation: Admin sees only Admin panel; Non-Admin never sees Admin panel */
     .admin-only { display: none; }
     .non-admin-only { display: block; }
     body.admin-mode .admin-only { display: block; }
@@ -395,7 +401,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           <button type="button" class="lang-btn" onclick="toggleDarkMode()">Dark</button>
         </div>
       </div>
-      <p class="auth-sub" id="t_auth_sub">အကောင့်ဖွင့်ရန် အမျိုးအစား (Customer / Driver) ရွေးချယ်ပြီး Form ဖြည့်ပါ။</p>
+      <p class="auth-sub" id="t_auth_sub">အကောင့်ဖွင့်ပြီး TAXI ခေါ်ယူနိုင်ပါသည်။</p>
 
       <div class="role-row">
         <button type="button" class="role-btn active" id="roleCustomerBtn" onclick="setRegRole('customer')">Customer Account</button>
@@ -429,18 +435,16 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       <label id="t_lbl_reg_name">အမည်</label>
       <input id="regName" />
 
-      <label id="t_lbl_reg_nrc">မှတ်ပုံတင် (NRC / ID Card)</label>
-      <input id="regNrc" />
-
-      <label id="t_lbl_reg_addr">နေရပ်လိပ်စာ</label>
-      <input id="regAddress" />
-
-      <label id="t_lbl_reg_photo">ပုံ</label>
-      <input id="regPhotoFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
-      <img id="regPhotoPreview" class="preview-thumb" alt="Preview" />
-
+      <!-- Driver only KYC & payment fields (Customer does not need ID card / photo) -->
       <div id="driverExtraFields" style="display:none; margin-top:8px; padding:10px; border-radius:12px; background:var(--panel); border:1px solid var(--border);">
-        <div class="flow-title" id="t_drv_pay_title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
+        <label id="t_lbl_reg_nrc">မှတ်ပုံတင် (NRC / ID Card)</label>
+        <input id="regNrc" />
+        <label id="t_lbl_reg_addr">နေရပ်လိပ်စာ</label>
+        <input id="regAddress" />
+        <label id="t_lbl_reg_photo">ပုံ</label>
+        <input id="regPhotoFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+        <img id="regPhotoPreview" class="preview-thumb" alt="Preview" />
+        <div class="flow-title" style="margin-top:8px;" id="t_drv_pay_title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
         <label>KPay</label><input id="drvKpay" />
         <label>WavePay</label><input id="drvWavepay" />
         <label>AYA Pay / CB Pay</label><input id="drvOtherPay" />
@@ -480,7 +484,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <div class="container">
-      <!-- NON-ADMIN LEFT COLUMN -->
       <div class="non-admin-only">
         <div class="card">
           <h3 id="t_sec_service">ဝန်ဆောင်မှု ရွေးချယ်ပါ</h3>
@@ -561,7 +564,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           </div>
 
           <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">တက္ကစီခေါ်မည်</button>
-          <div id="msg" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
+
+          <div class="live-banner" id="liveBanner">
+            <div id="liveStatusText"></div>
+            <div class="live-sub" id="liveLocText"></div>
+          </div>
 
           <div class="dispatch-box" id="dispatchBox" style="display:none;">
             <div class="flow-title" id="t_dispatch_title">အနီးအနား TAXI များ (Nearby Dispatch)</div>
@@ -570,10 +577,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- NON-ADMIN RIGHT COLUMN -->
       <div class="non-admin-only">
         <div class="card">
-          <h3 id="t_sec_map">မြေပုံ</h3>
+          <h3 id="t_sec_map">မြေပုံ (ကားရောက်ရှိနေရာ Live ပြသမှု)</h3>
           <div id="map"></div>
         </div>
 
@@ -642,7 +648,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           {% for u in users %}
           <div class="order-item">
             <strong>{{ u.name }}</strong> · <span class="badge">{{ u.role }}</span><br/>
-            Phone: {{ u.phone }} · NRC: {{ u.nrc }} · Address: {{ u.address }}
+            Phone: {{ u.phone }} · Role: {{ u.role }}
           </div>
           {% else %}
           <div style="color:var(--muted); font-size:13px;">No registered accounts yet.</div>
@@ -660,7 +666,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     const I18N = {
       my: {
-        auth_sub: "အကောင့်ဖွင့်ရန် အမျိုးအစား (Customer / Driver) ရွေးချယ်ပြီး Form ဖြည့်ပါ။",
+        auth_sub: "အကောင့်ဖွင့်ပြီး TAXI ခေါ်ယူနိုင်ပါသည်။",
         phone_auth: "ဖုန်းနံပါတ်",
         send_otp: "OTP Code ပို့မည်",
         otp_code: "OTP Code (6 digits)",
@@ -696,12 +702,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         drv_cut_lbl: `Admin (${COMM_PCT}%)`,
         drv_net_lbl: "Driver ရငွေ",
         dispatch_title: "အနီးအနား TAXI များ (Nearby Dispatch)",
-        sec_map: "မြေပုံ",
+        sec_map: "မြေပုံ (ကားရောက်ရှိနေရာ Live ပြသမှု)",
         sec_orders: "အော်ဒါများ",
         no_orders: "အော်ဒါ မရှိသေးပါ။"
       },
       en: {
-        auth_sub: "Select Customer or Driver account and fill in your registration form.",
+        auth_sub: "Create an account and request a TAXI.",
         phone_auth: "Phone Number",
         send_otp: "Send OTP Code",
         otp_code: "OTP Code (6 digits)",
@@ -737,7 +743,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         drv_cut_lbl: `Admin (${COMM_PCT}%)`,
         drv_net_lbl: "Driver Net",
         dispatch_title: "Nearby Dispatch",
-        sec_map: "Map",
+        sec_map: "Map (Live Taxi Location)",
         sec_orders: "Orders",
         no_orders: "No orders yet."
       }
@@ -760,7 +766,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     };
     let currentKm = 3.5;
     let currentFare = 0;
-    let map, pickupMarker, dropoffMarker, routeLine;
+    let map, pickupMarker, dropoffMarker, routeLine, taxiMarker, taxiApproachLine;
+    let taxiSimTimer = null;
     let mapInitialized = false;
 
     function toggleDarkMode() {
@@ -879,8 +886,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     async function completeRegistration() {
       const name = document.getElementById("regName").value.trim();
-      const nrc = document.getElementById("regNrc").value.trim();
-      const address = document.getElementById("regAddress").value.trim();
       const phone = authMethod === "phone"
         ? document.getElementById("authPhone").value.trim()
         : document.getElementById("authEmailPhone").value.trim();
@@ -889,8 +894,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       if (authMethod === "phone" && !otpVerified) {
         return showAuthMsg(currentLang === "en" ? "Verify phone OTP first." : "ဖုန်း OTP အရင်အတည်ပြုပေးပါ။", true);
       }
-      if (!name || !phone || !nrc || !address) {
-        return showAuthMsg(currentLang === "en" ? "Complete all required fields." : "အချက်အလက် ပြည့်စုံစွာ ဖြည့်ပေးပါ။", true);
+      if (!name || !phone) {
+        return showAuthMsg(currentLang === "en" ? "Name and phone are required." : "အမည်နှင့် ဖုန်းနံပါတ် ဖြည့်ပေးပါ။", true);
+      }
+
+      const nrc = regRole === "driver" ? document.getElementById("regNrc").value.trim() : "";
+      const address = regRole === "driver" ? document.getElementById("regAddress").value.trim() : "";
+      if (regRole === "driver" && (!nrc || !address)) {
+        return showAuthMsg(currentLang === "en" ? "Driver NRC and address required." : "Driver မှတ်ပုံတင်နှင့် လိပ်စာ ဖြည့်ပေးပါ။", true);
       }
 
       const payments = {
@@ -909,7 +920,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           role: regRole, name, phone, email, nrc, address,
-          photo_data: photoBase64, payments
+          photo_data: regRole === "driver" ? photoBase64 : "",
+          payments
         })
       });
       const data = await res.json();
@@ -922,7 +934,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("authGate").style.display = "none";
       document.getElementById("mainApp").style.display = "block";
       document.getElementById("userLabel").textContent =
-        `${user.name} · ${(user.role || "customer").toUpperCase()} · NRC: ${user.nrc || "-"}`;
+        `${user.name} · ${(user.role || "customer").toUpperCase()}`;
       document.getElementById("customer_name").value = user.name || "";
       document.getElementById("phone").value = user.phone || "";
 
@@ -965,6 +977,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     function logout() {
       localStorage.removeItem("swiftgo_user");
+      if (taxiSimTimer) clearInterval(taxiSimTimer);
       document.body.classList.remove("admin-mode");
       document.getElementById("mainApp").style.display = "none";
       document.getElementById("authGate").style.display = "flex";
@@ -996,7 +1009,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         if (raw) {
           const user = JSON.parse(raw);
           document.getElementById("userLabel").textContent =
-            `${user.name} · ${(user.role || "customer").toUpperCase()} · NRC: ${user.nrc || "-"}`;
+            `${user.name} · ${(user.role || "customer").toUpperCase()}`;
         }
         if (map) setTimeout(() => map.invalidateSize(), 120);
       }
@@ -1010,7 +1023,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("deliveryHeading").textContent = `${selectedService.title} — ${lbl}`;
       document.getElementById("submitBtn").textContent = currentLang === "en"
         ? (isTaxi ? "Request TAXI" : "Request Delivery")
-        : (isTaxi ? "တက္ကစီခေါ်မည်" : "ပစ္စည်းပို့အော်ဒါတင်မည်");
+        : (isTaxi ? "TAXI ခေါ်မည်" : "ပစ္စည်းပို့အော်ဒါတင်မည်");
     }
 
     function updatePaymentNote() {
@@ -1067,6 +1080,61 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       dropoffMarker.on("drag", recalcFare);
     }
 
+    function startTaxiApproach(driverName, startLat, startLng) {
+      if (taxiSimTimer) clearInterval(taxiSimTimer);
+      if (!map || !pickupMarker) return;
+
+      const target = pickupMarker.getLatLng();
+      let curLat = Number(startLat || (target.lat + 0.015));
+      let curLng = Number(startLng || (target.lng + 0.015));
+
+      const taxiIcon = L.divIcon({
+        className: "",
+        html: `<div style="background:#f59e0b;color:#111;border:2px solid #008c3e;border-radius:999px;padding:3px 8px;font-weight:800;font-size:11px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">TAXI</div>`,
+        iconSize: [44, 22],
+        iconAnchor: [22, 11]
+      });
+
+      if (taxiMarker) map.removeLayer(taxiMarker);
+      if (taxiApproachLine) map.removeLayer(taxiApproachLine);
+
+      taxiMarker = L.marker([curLat, curLng], { icon: taxiIcon }).addTo(map).bindPopup(`${driverName} (TAXI)`).openPopup();
+      taxiApproachLine = L.polyline([[curLat, curLng], [target.lat, target.lng]], {
+        color: "#f59e0b", weight: 3, dashArray: "6,6"
+      }).addTo(map);
+
+      const banner = document.getElementById("liveBanner");
+      const statusEl = document.getElementById("liveStatusText");
+      const locEl = document.getElementById("liveLocText");
+      banner.style.display = "block";
+
+      taxiSimTimer = setInterval(() => {
+        const dest = pickupMarker.getLatLng();
+        const dLat = dest.lat - curLat;
+        const dLng = dest.lng - curLng;
+        const distDeg = Math.hypot(dLat, dLng);
+
+        if (distDeg < 0.0004) {
+          curLat = dest.lat;
+          curLng = dest.lng;
+          taxiMarker.setLatLng([curLat, curLng]);
+          taxiApproachLine.setLatLngs([[curLat, curLng], [dest.lat, dest.lng]]);
+          statusEl.textContent = `ကားရပါပြီ · ${driverName} ကားရောက်နေပါပြီ။`;
+          locEl.textContent = `GPS: ${curLat.toFixed(5)}, ${curLng.toFixed(5)} · 0.00 km`;
+          clearInterval(taxiSimTimer);
+          return;
+        }
+
+        curLat += dLat * 0.14;
+        curLng += dLng * 0.14;
+        taxiMarker.setLatLng([curLat, curLng]);
+        taxiApproachLine.setLatLngs([[curLat, curLng], [dest.lat, dest.lng]]);
+        const kmLeft = haversineKm({ lat: curLat, lng: curLng }, dest).toFixed(2);
+        statusEl.textContent = `ကားရပါပြီ · ကားလာနေပါပြီ (${driverName})`;
+        locEl.textContent = `ကားရောက်ရှိနေရာ GPS: ${curLat.toFixed(5)}, ${curLng.toFixed(5)} · ကျန်အကွာအဝေး: ${kmLeft} km`;
+      }, 900);
+    }
+
     function applyPromo(rawFare) {
       const code = (document.getElementById("promoCode").value || "").trim().toUpperCase();
       if (code === "SWIFT10") return Math.max(1000, Math.round(rawFare * 0.90));
@@ -1101,11 +1169,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const currentDrv = list[idx];
 
       if (order.status === "Accepted") {
-        body.innerHTML = `<div>Accepted: <strong>${order.assigned_driver}</strong></div>`;
+        body.innerHTML = `<div>ကားရပါပြီ · ကားလာနေပါပြီ: <strong>${order.assigned_driver}</strong></div>`;
         return;
       }
       if (!currentDrv) {
-        body.innerHTML = `<div>${currentLang === "en" ? "No more nearby drivers." : "အနီးအနား TAXI များ ကုန်သွားပါပြီ။"}</div>`;
+        body.innerHTML = `<div>${currentLang === "en" ? "No more nearby taxis." : "အနီးအနား TAXI များ ကုန်သွားပါပြီ။"}</div>`;
         return;
       }
       body.innerHTML = `
@@ -1128,7 +1196,13 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const data = await res.json();
       if (data.ok) {
         renderDispatch(data.order);
-        if (data.order.status === "Accepted") setOrderStatus(orderId, "Accepted", false);
+        if (data.order.status === "Accepted") {
+          setOrderStatus(orderId, "Accepted", false);
+          const list = data.order.nearby_drivers || [];
+          const idx = data.order.dispatch_index || 0;
+          const drv = list[idx] || {};
+          startTaxiApproach(data.order.assigned_driver, drv.lat, drv.lng);
+        }
       }
     }
 
@@ -1165,6 +1239,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     async function submitOrder() {
       const msgEl = document.getElementById("msg");
+      const banner = document.getElementById("liveBanner");
+      const statusEl = document.getElementById("liveStatusText");
+      const locEl = document.getElementById("liveLocText");
+
       const isTaxi = selectedService.category === "taxi";
       const pickup = isTaxi ? document.getElementById("taxi_pickup").value : document.getElementById("deliv_pickup").value;
       const dropoff = isTaxi ? document.getElementById("taxi_dropoff").value : document.getElementById("deliv_dropoff").value;
@@ -1175,6 +1253,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const raw = localStorage.getItem("swiftgo_user");
       const user = raw ? JSON.parse(raw) : {};
       const ch = document.getElementById("payment").value;
+
+      banner.style.display = "block";
+      statusEl.textContent = "TAXI ခေါ်နေပါတယ်၊ ခဏစောင့်ပေးပါ။";
+      locEl.textContent = `Pickup GPS: ${pLat.toFixed(5)}, ${pLng.toFixed(5)}`;
 
       const res = await fetch("/api/order", {
         method: "POST",
@@ -1282,6 +1364,8 @@ def build_nearby_drivers(lat, lng, channel):
             "id": did,
             "name": d.get("name", "Driver"),
             "dist_km": dist,
+            "lat": d_lat,
+            "lng": d_lng,
             "payment_acc": acc,
         })
     pool.sort(key=lambda x: x["dist_km"])
@@ -1364,8 +1448,10 @@ def register_account():
     photo_data = data.get("photo_data") or ""
     payments = data.get("payments") or {}
 
-    if not name or not phone or not nrc or not address:
-        return jsonify({"ok": False, "error": "Incomplete form fields."}), 400
+    if not name or not phone:
+        return jsonify({"ok": False, "error": "Name and phone are required."}), 400
+    if role == "driver" and (not nrc or not address):
+        return jsonify({"ok": False, "error": "Driver NRC and address are required."}), 400
 
     users = load_json(USERS_FILE)
     user = {
