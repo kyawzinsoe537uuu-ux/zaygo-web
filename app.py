@@ -11,6 +11,7 @@ app = Flask(__name__)
 
 ORDERS_FILE = "orders.json"
 USERS_FILE = "users.json"
+RATINGS_FILE = "ratings.json"
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 ADMIN_CHAT_ID = os.environ.get("ADMIN_CHAT_ID", "").strip()
 ADMIN_PIN = os.environ.get("ADMIN_PIN", "2009").strip()
@@ -89,6 +90,7 @@ DEFAULT_DRIVERS = [
         "car_type": "Toyota Prius (Hybrid)",
         "car_plate": "YGN-7G/4821",
         "photo_data": "",
+        "rating": 4.9,
         "lat": 16.852,
         "lng": 96.192,
         "payments": {
@@ -113,6 +115,7 @@ DEFAULT_DRIVERS = [
         "car_type": "Honda Fit (Sedan)",
         "car_plate": "YGN-9L/2390",
         "photo_data": "",
+        "rating": 4.8,
         "lat": 16.835,
         "lng": 96.175,
         "payments": {
@@ -137,6 +140,7 @@ DEFAULT_DRIVERS = [
         "car_type": "Suzuki Swift",
         "car_plate": "YGN-5K/9104",
         "photo_data": "",
+        "rating": 4.9,
         "lat": 16.812,
         "lng": 96.165,
         "payments": {
@@ -161,6 +165,7 @@ DEFAULT_DRIVERS = [
         "car_type": "Toyota Fielder",
         "car_plate": "YGN-4N/6675",
         "photo_data": "",
+        "rating": 4.7,
         "lat": 16.790,
         "lng": 96.155,
         "payments": {
@@ -182,6 +187,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SwiftGo</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -212,16 +218,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     .logo-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-img {
-      width: 44px; height: 44px; border-radius: 12px;
-      object-fit: cover; background: #fff; padding: 2px;
+      height: 44px; width: auto; max-width: 140px; border-radius: 12px;
+      object-fit: contain; background: #ffffff; padding: 4px 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.14);
     }
     .logo-fallback {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, #ffffff, #e6f8ee);
-      color: var(--grab-dark); display: grid; place-items: center;
-      font-weight: 900; font-size: 21px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      height: 44px; width: 64px; border-radius: 12px;
+      background: #ffffff; display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14); padding: 4px;
     }
 
     #authGate {
@@ -314,6 +318,21 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .card h3 { margin: 0 0 14px; font-size: 15px; font-weight: 800; }
 
+    .rewards-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: linear-gradient(135deg, rgba(0,177,79,0.12), rgba(245,158,11,0.14));
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px;
+      font-size: 12px;
+    }
+    .rewards-bar strong { color: var(--grab-dark); font-size: 14px; }
+
+    .saved-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .saved-chip {
+      border: 1.5px solid var(--border); background: var(--panel); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .saved-chip:hover { border-color: var(--grab); background: var(--grab-soft); }
+
     .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
     @media (max-width: 520px) { .service-grid { grid-template-columns: 1fr; } }
     .svc-tile {
@@ -353,9 +372,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     .assigned-driver-card {
       margin-top: 12px; padding: 14px; border-radius: 16px;
       background: var(--card); border: 1.5px solid var(--grab);
-      display: none; align-items: center; gap: 12px;
+      display: none; flex-direction: column; gap: 10px;
       box-shadow: 0 8px 20px rgba(0, 177, 79, 0.12);
     }
+    .drv-top-row { display: flex; align-items: center; gap: 12px; }
     .drv-avatar {
       width: 62px; height: 62px; border-radius: 16px; object-fit: cover;
       border: 2px solid var(--grab); flex-shrink: 0; background: var(--panel);
@@ -370,6 +390,28 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       display: inline-block; margin-top: 5px; padding: 3px 9px; border-radius: 8px;
       background: #fef3c7; color: #78350f; font-weight: 900; font-size: 12px; border: 1px solid #f59e0b;
     }
+
+    .chat-box {
+      border-top: 1px dashed var(--border); padding-top: 10px;
+    }
+    .chat-log {
+      max-height: 110px; overflow-y: auto; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .chat-msg { margin-bottom: 4px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .q-chip:hover { border-color: var(--grab); background: var(--grab-soft); }
+
+    .star-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+    .star-btn {
+      font-size: 18px; background: transparent; border: none; cursor: pointer; color: #cbd5e1; padding: 0;
+    }
+    .star-btn.active { color: #f59e0b; }
 
     .pay-info {
       margin-top: 8px; background: var(--grab-soft); border: 1px solid var(--border);
@@ -425,7 +467,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         <div class="logo-wrap">
           <img src="/static/logo.png" alt="SwiftGo" class="logo-img"
                onerror="this.style.display='none'; document.getElementById('authFb').style.display='grid';" />
-          <div id="authFb" class="logo-fallback" style="display:none;">S</div>
+          <div id="authFb" class="logo-fallback" style="display:none;">
+            <svg width="46" height="24" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21L17 11H44L52 17L58 19V23H52C52 25.5 50 27.5 47.5 27.5C45 27.5 43 25.5 43 23H23C23 25.5 21 27.5 18.5 27.5C16 27.5 14 25.5 14 23H10V21H12Z" fill="#00b14f"/>
+              <path d="M2 15H12M4 19H11M26 7H35L36 11H25L26 7Z" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
           <h2>SwiftGo</h2>
         </div>
         <div class="lang-row">
@@ -468,9 +515,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       <label id="t_lbl_reg_name">အမည်</label>
       <input id="regName" />
 
-      <!-- Driver Account requires face photo, car type, and car plate -->
+      <label id="t_lbl_ref_opt">Invite Code (ရှိရင်ထည့်ပါ - Optional)</label>
+      <input id="regRefCode" placeholder="e.g. SG-1234" />
+
       <div id="driverExtraFields" style="display:none; margin-top:10px; padding:12px; border-radius:14px; background:var(--panel); border:1px solid var(--border);">
-        <label id="t_lbl_drv_photo">ယာဉ်မောင်းမျက်နှာပုံ (Driver Photo - Required)</label>
+        <label id="t_lbl_drv_photo">ယာဉ်မောင်းမျက်နှာပုံ (Driver Photo - မဖြစ်မနေထည့်ရန်)</label>
         <input id="regPhotoFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
         <img id="regPhotoPreview" class="preview-thumb" alt="Driver Photo" />
 
@@ -504,7 +553,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         <div class="brand logo-wrap">
           <img src="/static/logo.png" alt="SwiftGo" class="logo-img"
                onerror="this.style.display='none'; document.getElementById('hdrFb').style.display='grid';" />
-          <div id="hdrFb" class="logo-fallback" style="display:none;">S</div>
+          <div id="hdrFb" class="logo-fallback" style="display:none;">
+            <svg width="46" height="24" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21L17 11H44L52 17L58 19V23H52C52 25.5 50 27.5 47.5 27.5C45 27.5 43 25.5 43 23H23C23 25.5 21 27.5 18.5 27.5C16 27.5 14 25.5 14 23H10V21H12Z" fill="#00b14f"/>
+              <path d="M2 15H12M4 19H11M26 7H35L36 11H25L26 7Z" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div>
             <h1>SwiftGo</h1>
             <small id="userLabel"></small>
@@ -528,6 +582,18 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <div class="container">
       <div class="non-admin-only">
         <div class="card">
+          <!-- Referral & Loyalty Points Bar -->
+          <div class="rewards-bar">
+            <div>
+              <span style="color:var(--muted);">Invite Code:</span>
+              <strong id="myRefCode">SG-0000</strong>
+            </div>
+            <div>
+              <span style="color:var(--muted);">Points:</span>
+              <strong id="myPoints">0 pts</strong>
+            </div>
+          </div>
+
           <h3 id="t_sec_service">ဝန်ဆောင်မှု ရွေးချယ်ပါ</h3>
           <div class="service-grid">
             {% for s in services %}
@@ -541,6 +607,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
               <small class="svc-sub">{{ s.my_label }}</small>
             </button>
             {% endfor %}
+          </div>
+
+          <!-- Saved Locations Quick Chips -->
+          <div class="saved-row">
+            <button type="button" class="saved-chip" onclick="useSavedPlace('home')">🏠 အိမ် (Home)</button>
+            <button type="button" class="saved-chip" onclick="useSavedPlace('work')">💼 အလုပ် (Work)</button>
+            <button type="button" class="saved-chip" onclick="saveCurrentPlace('home')">+ Save Home</button>
+            <button type="button" class="saved-chip" onclick="saveCurrentPlace('work')">+ Save Work</button>
           </div>
 
           <label id="t_lbl_name">အမည်</label>
@@ -606,19 +680,44 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           </div>
 
           <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">TAXI ခေါ်မည်</button>
+          <div id="msg" style="margin-top:8px; font-size:13px; font-weight:600;"></div>
 
           <div class="live-banner" id="liveBanner">
             <div id="liveStatusText"></div>
             <div class="live-sub" id="liveLocText"></div>
           </div>
 
+          <!-- Assigned Driver Card + Quick Chat + Rating -->
           <div class="assigned-driver-card" id="assignedDriverCard">
-            <img id="assignedDrvImg" class="drv-avatar" alt="Driver" style="display:none;" />
-            <div id="assignedDrvFb" class="drv-avatar-fb">DRV</div>
-            <div>
-              <strong id="assignedDrvName" style="font-size:15px;"></strong>
-              <div class="drv-meta-line" id="assignedDrvCarType"></div>
-              <div class="drv-plate-pill" id="assignedDrvPlate"></div>
+            <div class="drv-top-row">
+              <img id="assignedDrvImg" class="drv-avatar" alt="Driver" style="display:none;" />
+              <div id="assignedDrvFb" class="drv-avatar-fb">DRV</div>
+              <div>
+                <strong id="assignedDrvName" style="font-size:15px;"></strong>
+                <div class="drv-meta-line" id="assignedDrvCarType"></div>
+                <div class="drv-plate-pill" id="assignedDrvPlate"></div>
+              </div>
+            </div>
+
+            <div class="chat-box">
+              <div class="chat-log" id="chatLog"></div>
+              <div class="quick-chips">
+                <button type="button" class="q-chip" onclick="sendQuickChat('အိမ်ရှေ့ရောက်နေပါပြီ')">အိမ်ရှေ့ရောက်နေပါပြီ</button>
+                <button type="button" class="q-chip" onclick="sendQuickChat('ခဏစောင့်ပေးပါ')">ခဏစောင့်ပေးပါ</button>
+                <button type="button" class="q-chip" onclick="sendQuickChat('ဘယ်နားမှာလဲ')">ဘယ်နားမှာလဲ</button>
+              </div>
+            </div>
+
+            <div class="chat-box">
+              <div style="font-size:12px; font-weight:800;">ယာဉ်မောင်းကို အမှတ်ပေးပါ (Rating):</div>
+              <div class="star-row" id="starRow">
+                <button type="button" class="star-btn" onclick="setRating(1)">★</button>
+                <button type="button" class="star-btn" onclick="setRating(2)">★</button>
+                <button type="button" class="star-btn" onclick="setRating(3)">★</button>
+                <button type="button" class="star-btn" onclick="setRating(4)">★</button>
+                <button type="button" class="star-btn" onclick="setRating(5)">★</button>
+                <button type="button" class="btn-sm btn-accept" style="margin-left:auto;" onclick="submitRating()">Rate</button>
+              </div>
             </div>
           </div>
 
@@ -663,7 +762,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- ADMIN ONLY VIEW -->
       <div class="admin-only">
         <div class="card">
           <h3>Admin Dashboard (Admin Only)</h3>
@@ -700,7 +798,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           {% for u in users %}
           <div class="order-item">
             <strong>{{ u.name }}</strong> · <span class="badge">{{ u.role }}</span><br/>
-            Phone: {{ u.phone }}{% if u.car_type %} · Car: {{ u.car_type }} ({{ u.car_plate }}){% endif %}
+            Phone: {{ u.phone }} · Ref: {{ u.ref_code or '-' }} · Points: {{ u.points or 0 }}
+            {% if u.car_type %}<br/>Car: {{ u.car_type }} ({{ u.car_plate }}){% endif %}
           </div>
           {% else %}
           <div style="color:var(--muted); font-size:13px;">No registered accounts yet.</div>
@@ -726,6 +825,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         email_auth: "Gmail လိပ်စာ",
         gmail_phone: "ဖုန်းနံပါတ်",
         reg_name: "အမည်",
+        ref_opt: "Invite Code (ရှိရင်ထည့်ပါ - Optional)",
         drv_photo: "ယာဉ်မောင်းမျက်နှာပုံ (Driver Photo - မဖြစ်မနေထည့်ရန်)",
         car_type: "ကားအမျိုးအစား (Car Type)",
         car_plate: "ကားနံပါတ် (Car Plate)",
@@ -769,6 +869,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         email_auth: "Gmail Address",
         gmail_phone: "Phone Number",
         reg_name: "Full Name",
+        ref_opt: "Invite Code (Optional)",
         drv_photo: "Driver Face Photo (Required)",
         car_type: "Car Type",
         car_plate: "Car Plate",
@@ -810,6 +911,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     let authMethod = "phone";
     let otpVerified = false;
     let photoBase64 = "";
+    let currentRating = 5;
+    let activeOrderId = "";
 
     let selectedService = {
       id: "{{ services[0].id }}",
@@ -847,18 +950,18 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const mapIds = {
         t_auth_sub: "auth_sub", t_lbl_phone_auth: "phone_auth", t_btn_send_otp: "send_otp",
         t_lbl_otp_code: "otp_code", t_btn_verify_otp: "verify_otp", t_lbl_email_auth: "email_auth",
-        t_lbl_gmail_phone: "gmail_phone", t_lbl_reg_name: "reg_name", t_lbl_drv_photo: "drv_photo",
-        t_lbl_car_type: "car_type", t_lbl_car_plate: "car_plate", t_lbl_reg_nrc: "reg_nrc",
-        t_lbl_reg_addr: "reg_addr", t_drv_pay_title: "drv_pay_title", t_lbl_drv_bank: "drv_bank",
-        t_btn_register: "register", t_btn_logout: "logout", t_sec_service: "sec_service",
-        t_lbl_name: "lbl_name", t_lbl_phone: "lbl_phone", t_taxi_panel: "taxi_panel",
-        t_lbl_taxi_pickup: "taxi_pickup", t_lbl_taxi_dropoff: "taxi_dropoff", t_lbl_taxi_note: "taxi_note",
-        t_lbl_deliv_pickup: "deliv_pickup", t_lbl_deliv_dropoff: "deliv_dropoff", t_lbl_deliv_note: "deliv_note",
-        t_pay_panel: "pay_panel", t_lbl_user_bank: "user_bank", t_lbl_pay_method: "pay_method",
-        t_lbl_promo: "promo_lbl", t_dist_lbl: "dist_lbl", t_map_hint: "map_hint",
-        t_fare_lbl: "fare_lbl", t_drv_total_lbl: "drv_total_lbl", t_drv_cut_lbl: "drv_cut_lbl",
-        t_drv_net_lbl: "drv_net_lbl", t_dispatch_title: "dispatch_title", t_sec_map: "sec_map",
-        t_sec_orders: "sec_orders"
+        t_lbl_gmail_phone: "gmail_phone", t_lbl_reg_name: "reg_name", t_lbl_ref_opt: "ref_opt",
+        t_lbl_drv_photo: "drv_photo", t_lbl_car_type: "car_type", t_lbl_car_plate: "car_plate",
+        t_lbl_reg_nrc: "reg_nrc", t_lbl_reg_addr: "reg_addr", t_drv_pay_title: "drv_pay_title",
+        t_lbl_drv_bank: "drv_bank", t_btn_register: "register", t_btn_logout: "logout",
+        t_sec_service: "sec_service", t_lbl_name: "lbl_name", t_lbl_phone: "lbl_phone",
+        t_taxi_panel: "taxi_panel", t_lbl_taxi_pickup: "taxi_pickup", t_lbl_taxi_dropoff: "taxi_dropoff",
+        t_lbl_taxi_note: "taxi_note", t_lbl_deliv_pickup: "deliv_pickup", t_lbl_deliv_dropoff: "deliv_dropoff",
+        t_lbl_deliv_note: "deliv_note", t_pay_panel: "pay_panel", t_lbl_user_bank: "user_bank",
+        t_lbl_pay_method: "pay_method", t_lbl_promo: "promo_lbl", t_dist_lbl: "dist_lbl",
+        t_map_hint: "map_hint", t_fare_lbl: "fare_lbl", t_drv_total_lbl: "drv_total_lbl",
+        t_drv_cut_lbl: "drv_cut_lbl", t_drv_net_lbl: "drv_net_lbl", t_dispatch_title: "dispatch_title",
+        t_sec_map: "sec_map", t_sec_orders: "sec_orders"
       };
       for (const [elId, key] of Object.entries(mapIds)) {
         const el = document.getElementById(elId);
@@ -943,6 +1046,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     async function completeRegistration() {
       const name = document.getElementById("regName").value.trim();
+      const refCode = document.getElementById("regRefCode").value.trim();
       const phone = authMethod === "phone"
         ? document.getElementById("authPhone").value.trim()
         : document.getElementById("authEmailPhone").value.trim();
@@ -985,6 +1089,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           role: regRole, name, phone, email, nrc, address,
+          invited_by: refCode,
           car_type: carType, car_plate: carPlate,
           photo_data: regRole === "driver" ? photoBase64 : "",
           payments
@@ -1003,6 +1108,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         `${user.name} · ${(user.role || "customer").toUpperCase()}`;
       document.getElementById("customer_name").value = user.name || "";
       document.getElementById("phone").value = user.phone || "";
+      document.getElementById("myRefCode").textContent = user.ref_code || "SG-1000";
+      document.getElementById("myPoints").textContent = `${user.points || 0} pts`;
 
       const up = user.payments || {};
       document.getElementById("userKpay").value = up.KPay || "";
@@ -1019,6 +1126,46 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       }
       setLang(currentLang);
       recalcFare();
+    }
+
+    function saveCurrentPlace(kind) {
+      const isTaxi = selectedService.category === "taxi";
+      const val = (isTaxi ? document.getElementById("taxi_pickup").value : document.getElementById("deliv_pickup").value).trim();
+      if (!val) return alert("Pickup နေရာအရင်ရိုက်ထည့်ပေးပါ။");
+      localStorage.setItem("swiftgo_place_" + kind, val);
+      alert(`${kind.toUpperCase()} နေရာ Save လုပ်ပြီးပါပြီ။`);
+    }
+
+    function useSavedPlace(kind) {
+      const val = localStorage.getItem("swiftgo_place_" + kind);
+      if (!val) return alert(`${kind.toUpperCase()} နေရာ မသိမ်းရသေးပါ။ + Save နှိပ်ပြီး သိမ်းပါ။`);
+      const isTaxi = selectedService.category === "taxi";
+      document.getElementById(isTaxi ? "taxi_pickup" : "deliv_pickup").value = val;
+    }
+
+    function sendQuickChat(text) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = "chat-msg";
+      div.innerHTML = `<strong>You:</strong> ${text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setRating(n) {
+      currentRating = n;
+      document.querySelectorAll("#starRow .star-btn").forEach((b, idx) => {
+        b.classList.toggle("active", idx < n);
+      });
+    }
+
+    async function submitRating() {
+      await fetch("/api/rate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: activeOrderId, stars: currentRating })
+      });
+      alert(`Rating ⭐ ${currentRating}/5 ပေးပြီးပါပြီ။ ကျေးဇူးတင်ပါတယ်။`);
     }
 
     function saveUserPayments() {
@@ -1155,7 +1302,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const plateEl = document.getElementById("assignedDrvPlate");
 
       card.style.display = "flex";
-      nameEl.textContent = `ယာဉ်မောင်း: ${drv.name || "Driver"}`;
+      nameEl.textContent = `ယာဉ်မောင်း: ${drv.name || "Driver"} (⭐ ${drv.rating || 4.8})`;
       typeEl.textContent = `ကားအမျိုးအစား: ${drv.car_type || "Standard TAXI"}`;
       plateEl.textContent = `ကားနံပါတ်: ${drv.car_plate || "YGN-0000"}`;
 
@@ -1168,6 +1315,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         fb.style.display = "grid";
         fb.textContent = (drv.name || "DR").slice(0, 2).toUpperCase();
       }
+      setRating(5);
+      document.getElementById("chatLog").innerHTML = `<div class="chat-msg"><strong>${drv.name}:</strong> အော်ဒါလက်ခံပြီးပါပြီ၊ လာနေပါပြီ။</div>`;
     }
 
     function startTaxiApproach(drv) {
@@ -1277,7 +1426,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       }
       body.innerHTML = `
         <div style="margin-bottom:8px;">
-          (${idx + 1}/${list.length}) <strong>${currentDrv.name}</strong> (${currentDrv.car_type || "TAXI"} · ${currentDrv.car_plate || ""}) · ${currentDrv.dist_km} km
+          (${idx + 1}/${list.length}) <strong>${currentDrv.name}</strong> (⭐ ${currentDrv.rating || 4.8} · ${currentDrv.car_type || "TAXI"} · ${currentDrv.car_plate || ""}) · ${currentDrv.dist_km} km
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-sm btn-accept" onclick="dispatchAction('${order.id}', 'accept')">Accept</button>
@@ -1380,8 +1529,17 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         msgEl.textContent = data.error;
         return;
       }
+      activeOrderId = data.order.id;
+
+      // Award +100 loyalty points per order
+      if (raw) {
+        user.points = (Number(user.points) || 0) + 100;
+        localStorage.setItem("swiftgo_user", JSON.stringify(user));
+        document.getElementById("myPoints").textContent = `${user.points} pts`;
+      }
+
       msgEl.style.color = "#008c3e";
-      msgEl.textContent = `${data.order.id} · ${data.order.payment_summary} — ${data.order.fare_mmk.toLocaleString()} MMK`;
+      msgEl.textContent = `${data.order.id} (+100 pts) · ${data.order.payment_summary} — ${data.order.fare_mmk.toLocaleString()} MMK`;
       renderDispatch(data.order);
 
       const box = document.getElementById("ordersBox");
@@ -1463,6 +1621,7 @@ def build_nearby_drivers(lat, lng, channel):
         pool.append({
             "id": did,
             "name": d.get("name", "Driver"),
+            "rating": d.get("rating", 4.8),
             "car_type": d.get("car_type") or "Standard TAXI",
             "car_plate": d.get("car_plate") or "YGN-0000",
             "photo_data": d.get("photo_data") or "",
@@ -1548,6 +1707,7 @@ def register_account():
     email = (data.get("email") or "").strip().lower()
     nrc = (data.get("nrc") or "").strip()
     address = (data.get("address") or "").strip()
+    invited_by = (data.get("invited_by") or "").strip().upper()
     car_type = (data.get("car_type") or "").strip()
     car_plate = (data.get("car_plate") or "").strip()
     photo_data = data.get("photo_data") or ""
@@ -1559,6 +1719,8 @@ def register_account():
         return jsonify({"ok": False, "error": "Driver photo, car type, and car plate are required."}), 400
 
     users = load_json(USERS_FILE)
+    ref_code = f"SG-{random.randint(1000, 9999)}"
+    points = 200 if invited_by else 50
     user = {
         "id": f"usr_{int(datetime.now().timestamp())}",
         "role": role,
@@ -1567,10 +1729,14 @@ def register_account():
         "email": email,
         "nrc": nrc,
         "address": address,
+        "ref_code": ref_code,
+        "invited_by": invited_by,
+        "points": points,
         "car_type": car_type,
         "car_plate": car_plate,
         "photo_data": photo_data,
         "payments": payments,
+        "rating": 5.0,
         "lat": 16.825,
         "lng": 96.165,
     }
@@ -1686,6 +1852,21 @@ def update_order_status():
     save_json(ORDERS_FILE, orders)
     send_telegram_alert(f"ℹ️ SwiftGo ({order_id}) Status -> {status}")
     return jsonify({"ok": True, "order": target})
+
+
+@app.route("/api/rate", methods=["POST"])
+def rate_order():
+    data = request.get_json(force=True) or {}
+    order_id = data.get("order_id") or ""
+    stars = int(data.get("stars") or 5)
+    ratings = load_json(RATINGS_FILE)
+    ratings.append({
+        "order_id": order_id,
+        "stars": stars,
+        "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+    })
+    save_json(RATINGS_FILE, ratings)
+    return jsonify({"ok": True})
 
 
 @app.route("/api/sos", methods=["POST"])
