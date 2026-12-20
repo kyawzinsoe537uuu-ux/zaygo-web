@@ -28,7 +28,7 @@ SERVICES = [
         "en_label": "Taxi Trip",
         "base_fare": 3000,
         "per_km": 800,
-        "badge_bg": "#fef3c7",
+        "badge_bg": "linear-gradient(135deg, #fef3c7, #fde68a)",
         "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="9" y="4" width="10" height="4" rx="1.5" fill="#f59e0b"/>
           <path d="M5 18L7.2 10.5C7.6 9.3 8.7 8.5 10 8.5H18C19.3 8.5 20.4 9.3 20.8 10.5L23 18V22H20.5V20.5H7.5V22H5V18Z" fill="#00b14f" stroke="#006b2f" stroke-width="1.4" stroke-linejoin="round"/>
@@ -47,7 +47,7 @@ SERVICES = [
         "en_label": "Food Delivery",
         "base_fare": 2500,
         "per_km": 600,
-        "badge_bg": "#ffedd5",
+        "badge_bg": "linear-gradient(135deg, #ffedd5, #fed7aa)",
         "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M14 5.5C15.2 7.2 12.8 8.8 14 10.5" stroke="#f97316" stroke-width="1.8" stroke-linecap="round"/>
           <circle cx="14" cy="11.5" r="1.5" fill="#f97316"/>
@@ -65,7 +65,7 @@ SERVICES = [
         "en_label": "Mart & Pharmacy",
         "base_fare": 2000,
         "per_km": 500,
-        "badge_bg": "#dcfce7",
+        "badge_bg": "linear-gradient(135deg, #dcfce7, #bbf7d0)",
         "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10.5 9.5V7.5C10.5 5.6 12 4 14 4C16 4 17.5 5.6 17.5 7.5V9.5" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round"/>
           <path d="M6.5 9.5H21.5L22.8 23.5H5.2L6.5 9.5Z" fill="#00b14f" stroke="#006b2f" stroke-width="1.4" stroke-linejoin="round"/>
@@ -81,15 +81,16 @@ DEFAULT_DRIVERS = [
     {
         "id": "drv_1",
         "role": "driver",
-        "name": "Driver Alpha",
+        "name": "Ko Kyaw Zin",
         "phone": "09880163068",
         "email": "driver1@swiftgo.app",
         "address": "Yangon",
         "nrc": "12/OKK(N)000001",
+        "car_type": "Toyota Prius (Hybrid)",
+        "car_plate": "YGN-7G/4821",
         "photo_data": "",
         "lat": 16.852,
         "lng": 96.192,
-        "vehicle": "Taxi",
         "payments": {
             "KPay": "09880163068",
             "WavePay": "09880163068",
@@ -104,15 +105,16 @@ DEFAULT_DRIVERS = [
     {
         "id": "drv_2",
         "role": "driver",
-        "name": "Driver Beta",
+        "name": "Ko Mg Mg",
         "phone": "09770001102",
         "email": "driver2@swiftgo.app",
         "address": "Yangon",
         "nrc": "12/TGG(N)000002",
+        "car_type": "Honda Fit (Sedan)",
+        "car_plate": "YGN-9L/2390",
         "photo_data": "",
         "lat": 16.835,
         "lng": 96.175,
-        "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001102",
             "WavePay": "09770001102",
@@ -127,15 +129,16 @@ DEFAULT_DRIVERS = [
     {
         "id": "drv_3",
         "role": "driver",
-        "name": "Driver Gamma",
+        "name": "Ko Thu Ra",
         "phone": "09770001103",
         "email": "driver3@swiftgo.app",
         "address": "Yangon",
         "nrc": "12/SCL(N)000003",
+        "car_type": "Suzuki Swift",
+        "car_plate": "YGN-5K/9104",
         "photo_data": "",
         "lat": 16.812,
         "lng": 96.165,
-        "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001103",
             "WavePay": "09770001103",
@@ -150,15 +153,16 @@ DEFAULT_DRIVERS = [
     {
         "id": "drv_4",
         "role": "driver",
-        "name": "Driver Delta",
+        "name": "Ko Htet Aung",
         "phone": "09770001104",
         "email": "driver4@swiftgo.app",
         "address": "Yangon",
         "nrc": "12/MGD(N)000004",
+        "car_type": "Toyota Fielder",
+        "car_plate": "YGN-4N/6675",
         "photo_data": "",
         "lat": 16.790,
         "lng": 96.155,
-        "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001104",
             "WavePay": "09770001104",
@@ -182,171 +186,200 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <style>
     :root {
       --grab: #00b14f;
-      --grab-dark: #008c3e;
-      --grab-soft: #e6f8ee;
-      --bg: #f3f5f4;
+      --grab-dark: #007a36;
+      --grab-accent: #10d466;
+      --grab-soft: rgba(0, 177, 79, 0.10);
+      --bg: #eef3f0;
       --card: #ffffff;
-      --text: #1c1e1d;
-      --muted: #67706b;
-      --border: #e3e8e5;
-      --panel: #fafcfb;
+      --text: #152019;
+      --muted: #5b6b62;
+      --border: #dce6e0;
+      --panel: #f7faf8;
+      --shadow: 0 12px 28px rgba(13, 42, 25, 0.08);
     }
     body.dark-mode {
-      --grab-soft: #113320;
-      --bg: #0f1411;
-      --card: #18201b;
-      --text: #eef3f0;
-      --muted: #9aa8a0;
-      --border: #2a372f;
-      --panel: #141c17;
+      --grab-soft: rgba(16, 212, 102, 0.14);
+      --bg: #0b110d;
+      --card: #131c16;
+      --text: #f0f6f2;
+      --muted: #93a69b;
+      --border: #233329;
+      --panel: #101813;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: background 0.2s ease, color 0.2s ease; }
 
     .logo-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-img {
-      width: 42px; height: 42px; border-radius: 10px;
+      width: 44px; height: 44px; border-radius: 12px;
       object-fit: cover; background: #fff; padding: 2px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
     }
     .logo-fallback {
-      width: 42px; height: 42px; border-radius: 10px;
-      background: #fff; color: var(--grab-dark);
-      display: grid; place-items: center;
-      font-weight: 900; font-size: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #ffffff, #e6f8ee);
+      color: var(--grab-dark); display: grid; place-items: center;
+      font-weight: 900; font-size: 21px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
     }
 
     #authGate {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: linear-gradient(160deg, #00b14f 0%, #007d37 45%, var(--bg) 45%);
+      background: radial-gradient(circle at top right, #18cf68 0%, #008c3e 42%, var(--bg) 42%);
     }
     .auth-card {
-      width: 100%; max-width: 490px; background: var(--card); border-radius: 22px; padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14); border: 1px solid var(--border);
+      width: 100%; max-width: 500px; background: var(--card); border-radius: 24px; padding: 26px;
+      box-shadow: var(--shadow); border: 1px solid var(--border);
     }
     .auth-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .auth-card h2 { margin: 0; font-size: 22px; color: var(--grab-dark); }
-    .auth-sub { margin: 6px 0 14px; color: var(--muted); font-size: 13px; }
+    .auth-card h2 { margin: 0; font-size: 23px; font-weight: 900; color: var(--grab-dark); letter-spacing: -0.3px; }
+    .auth-sub { margin: 8px 0 14px; color: var(--muted); font-size: 13px; }
     .lang-row { display: inline-flex; gap: 4px; background: var(--panel); padding: 3px; border-radius: 999px; border: 1px solid var(--border); }
     .lang-btn {
-      border: none; background: transparent; padding: 4px 10px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
+      border: none; background: transparent; padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; color: var(--muted); cursor: pointer;
     }
-    .lang-btn.active { background: var(--grab); color: #fff; }
-    .header-actions .lang-row { background: rgba(255,255,255,0.18); border-color: transparent; }
+    .lang-btn.active { background: linear-gradient(135deg, var(--grab), var(--grab-dark)); color: #fff; }
+    .header-actions .lang-row { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.22); }
     .header-actions .lang-btn { color: #fff; }
     .header-actions .lang-btn.active { background: #fff; color: var(--grab-dark); }
 
-    .role-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .role-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .role-btn {
-      padding: 10px; border-radius: 12px; border: 2px solid var(--border);
-      background: var(--card); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+      padding: 11px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--panel); color: var(--text); font-weight: 800; font-size: 13px; cursor: pointer;
+      transition: 0.15s ease;
     }
     .role-btn.active { border-color: var(--grab); background: var(--grab-soft); color: var(--grab-dark); }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--panel); padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border);
+      background: var(--panel); padding: 4px; border-radius: 13px; margin-bottom: 12px; border: 1px solid var(--border);
     }
     .auth-tab {
-      border: none; background: transparent; padding: 9px; border-radius: 9px;
+      border: none; background: transparent; padding: 9px; border-radius: 10px;
       font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer;
     }
-    .auth-tab.active { background: var(--card); color: var(--grab-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .auth-tab.active { background: var(--card); color: var(--grab-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .otp-banner {
       display: none; margin-top: 8px; background: #fff8e1; border: 1px dashed #f5b400;
-      border-radius: 10px; padding: 8px; font-size: 12px; color: #7c5800; text-align: center; font-weight: 700;
+      border-radius: 10px; padding: 8px; font-size: 12px; color: #7c5800; text-align: center; font-weight: 800;
     }
     .btn-primary {
-      width: 100%; border: none; border-radius: 12px; background: var(--grab); color: #fff;
-      padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px;
+      width: 100%; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, var(--grab), var(--grab-dark)); color: #fff;
+      padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 12px;
+      box-shadow: 0 8px 18px rgba(0, 177, 79, 0.25);
     }
-    .btn-primary:hover { background: var(--grab-dark); }
+    .btn-primary:hover { filter: brightness(1.04); }
     .btn-outline {
       width: 100%; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text);
       padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px;
     }
     .btn-sm {
-      padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 6px 11px; border-radius: 9px; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn-accept { background: var(--grab); color: #fff; }
+    .btn-accept { background: linear-gradient(135deg, var(--grab), var(--grab-dark)); color: #fff; }
     .btn-next { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
 
     #mainApp { display: none; }
     .app-header {
-      background: linear-gradient(135deg, var(--grab), var(--grab-dark)); color: #fff;
-      padding: 16px 20px 22px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
+      background: linear-gradient(135deg, #00b14f 0%, #006b2f 100%); color: #fff;
+      padding: 16px 22px 24px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px;
+      box-shadow: 0 10px 26px rgba(0, 107, 47, 0.22);
     }
     .header-top {
-      max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+      max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 10px;
     }
-    .brand h1 { margin: 0; font-size: 20px; }
-    .brand small { display: block; opacity: 0.9; font-size: 11px; }
+    .brand h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.3px; }
+    .brand small { display: block; opacity: 0.92; font-size: 11px; }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
-      border: 1px solid rgba(255,255,255,0.65); background: transparent; color: #fff;
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.10); color: #fff;
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(6px);
     }
-    .pill-btn.active { background: #fff; color: var(--grab-dark); }
+    .pill-btn.active { background: #fff; color: var(--grab-dark); border-color: #fff; }
 
     .container {
-      max-width: 1140px; margin: 16px auto 30px; padding: 0 16px;
-      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px;
+      max-width: 1160px; margin: 18px auto 34px; padding: 0 16px;
+      display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px;
     }
     @media (max-width: 880px) { .container { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--card); border-radius: 18px; padding: 18px;
-      border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.04); margin-bottom: 16px;
+      background: var(--card); border-radius: 20px; padding: 20px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 18px;
     }
-    .card h3 { margin: 0 0 12px; font-size: 15px; }
+    .card h3 { margin: 0 0 14px; font-size: 15px; font-weight: 800; }
 
-    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
     @media (max-width: 520px) { .service-grid { grid-template-columns: 1fr; } }
     .svc-tile {
-      border: 2px solid transparent; background: var(--panel); border-radius: 16px;
-      padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.15s ease;
+      border: 1.5px solid var(--border); background: var(--panel); border-radius: 18px;
+      padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.16s ease;
     }
-    .svc-tile.active { background: var(--grab-soft); border-color: var(--grab); }
+    .svc-tile:hover { transform: translateY(-2px); border-color: var(--grab); }
+    .svc-tile.active { background: var(--grab-soft); border-color: var(--grab); box-shadow: 0 6px 16px rgba(0, 177, 79, 0.14); }
     .svc-icon {
-      width: 46px; height: 46px; margin: 0 auto 6px; border-radius: 14px;
-      display: grid; place-items: center; border: 1px solid var(--border);
-      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+      width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 15px;
+      display: grid; place-items: center; border: 1px solid rgba(0,0,0,0.06);
     }
-    .svc-tile strong { display: block; font-size: 13px; color: var(--text); }
-    .svc-tile small { font-size: 10px; color: var(--muted); }
+    .svc-tile strong { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+    .svc-tile small { font-size: 11px; color: var(--muted); }
 
     .flow-panel {
-      margin-top: 12px; padding: 14px; border-radius: 14px;
-      border: 1.5px solid var(--border); background: var(--panel);
+      margin-top: 12px; padding: 14px; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--panel);
     }
     .flow-title { font-size: 13px; font-weight: 800; color: var(--grab-dark); margin-bottom: 8px; }
 
-    label { display: block; font-size: 12px; font-weight: 700; margin-top: 8px; margin-bottom: 4px; color: var(--text); }
+    label { display: block; font-size: 12px; font-weight: 700; margin-top: 9px; margin-bottom: 4px; color: var(--text); }
     input, select, textarea {
-      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 13px; background: var(--card); color: var(--text);
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 13px; background: var(--card); color: var(--text);
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--grab); }
-    #map { height: 290px; border-radius: 14px; border: 1px solid var(--border); }
+    #map { height: 300px; border-radius: 16px; border: 1px solid var(--border); }
 
     .live-banner {
-      margin-top: 10px; padding: 12px; border-radius: 12px;
-      background: var(--grab-soft); border: 1px solid var(--border);
-      font-size: 13px; font-weight: 700; display: none;
+      margin-top: 12px; padding: 14px; border-radius: 16px;
+      background: var(--grab-soft); border: 1.5px solid var(--grab);
+      font-size: 13px; font-weight: 800; display: none;
     }
-    .live-sub { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+    .live-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+
+    .assigned-driver-card {
+      margin-top: 12px; padding: 14px; border-radius: 16px;
+      background: var(--card); border: 1.5px solid var(--grab);
+      display: none; align-items: center; gap: 12px;
+      box-shadow: 0 8px 20px rgba(0, 177, 79, 0.12);
+    }
+    .drv-avatar {
+      width: 62px; height: 62px; border-radius: 16px; object-fit: cover;
+      border: 2px solid var(--grab); flex-shrink: 0; background: var(--panel);
+    }
+    .drv-avatar-fb {
+      width: 62px; height: 62px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--grab), var(--grab-dark)); color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 20px; flex-shrink: 0;
+    }
+    .drv-meta-line { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .drv-plate-pill {
+      display: inline-block; margin-top: 5px; padding: 3px 9px; border-radius: 8px;
+      background: #fef3c7; color: #78350f; font-weight: 900; font-size: 12px; border: 1px solid #f59e0b;
+    }
 
     .pay-info {
       margin-top: 8px; background: var(--grab-soft); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 12px;
+      border-radius: 11px; padding: 10px 12px; font-size: 12px;
     }
     .fare-box {
-      background: var(--grab-soft); border: 1.5px solid var(--border); border-radius: 14px;
+      background: var(--grab-soft); border: 1.5px solid var(--grab); border-radius: 16px;
       padding: 14px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .fare-box strong { font-size: 20px; color: var(--grab-dark); }
+    .fare-box strong { font-size: 21px; font-weight: 900; color: var(--grab-dark); }
 
     .admin-only { display: none; }
     .non-admin-only { display: block; }
@@ -367,7 +400,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     .driver-box .net { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 6px; color: var(--grab-dark); font-weight: 700; font-size: 14px; }
 
     .dispatch-box {
-      margin-top: 12px; padding: 12px; border-radius: 12px;
+      margin-top: 12px; padding: 12px; border-radius: 14px;
       background: var(--panel); border: 1px solid var(--border); font-size: 12px;
     }
     .order-item { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 13px; }
@@ -376,7 +409,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     .badge-ok { background: #dcfce7; color: #166534; }
     .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 520px) { .wallet-grid { grid-template-columns: 1fr; } }
-    .preview-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); margin-top: 6px; display: none; }
+    .preview-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--grab); margin-top: 6px; display: none; }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } }
     .stat-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
@@ -435,16 +468,25 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       <label id="t_lbl_reg_name">အမည်</label>
       <input id="regName" />
 
-      <!-- Driver only KYC & payment fields (Customer does not need ID card / photo) -->
-      <div id="driverExtraFields" style="display:none; margin-top:8px; padding:10px; border-radius:12px; background:var(--panel); border:1px solid var(--border);">
+      <!-- Driver Account requires face photo, car type, and car plate -->
+      <div id="driverExtraFields" style="display:none; margin-top:10px; padding:12px; border-radius:14px; background:var(--panel); border:1px solid var(--border);">
+        <label id="t_lbl_drv_photo">ယာဉ်မောင်းမျက်နှာပုံ (Driver Photo - Required)</label>
+        <input id="regPhotoFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+        <img id="regPhotoPreview" class="preview-thumb" alt="Driver Photo" />
+
+        <label id="t_lbl_car_type">ကားအမျိုးအစား (Car Type)</label>
+        <input id="regCarType" />
+
+        <label id="t_lbl_car_plate">ကားနံပါတ် (Car Plate)</label>
+        <input id="regCarPlate" />
+
         <label id="t_lbl_reg_nrc">မှတ်ပုံတင် (NRC / ID Card)</label>
         <input id="regNrc" />
+
         <label id="t_lbl_reg_addr">နေရပ်လိပ်စာ</label>
         <input id="regAddress" />
-        <label id="t_lbl_reg_photo">ပုံ</label>
-        <input id="regPhotoFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
-        <img id="regPhotoPreview" class="preview-thumb" alt="Preview" />
-        <div class="flow-title" style="margin-top:8px;" id="t_drv_pay_title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
+
+        <div class="flow-title" style="margin-top:10px;" id="t_drv_pay_title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
         <label>KPay</label><input id="drvKpay" />
         <label>WavePay</label><input id="drvWavepay" />
         <label>AYA Pay / CB Pay</label><input id="drvOtherPay" />
@@ -563,11 +605,21 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
             <div class="row net"><span id="t_drv_net_lbl">Driver ရငွေ</span><span id="drvNet">0 MMK</span></div>
           </div>
 
-          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">တက္ကစီခေါ်မည်</button>
+          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">TAXI ခေါ်မည်</button>
 
           <div class="live-banner" id="liveBanner">
             <div id="liveStatusText"></div>
             <div class="live-sub" id="liveLocText"></div>
+          </div>
+
+          <div class="assigned-driver-card" id="assignedDriverCard">
+            <img id="assignedDrvImg" class="drv-avatar" alt="Driver" style="display:none;" />
+            <div id="assignedDrvFb" class="drv-avatar-fb">DRV</div>
+            <div>
+              <strong id="assignedDrvName" style="font-size:15px;"></strong>
+              <div class="drv-meta-line" id="assignedDrvCarType"></div>
+              <div class="drv-plate-pill" id="assignedDrvPlate"></div>
+            </div>
           </div>
 
           <div class="dispatch-box" id="dispatchBox" style="display:none;">
@@ -648,7 +700,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           {% for u in users %}
           <div class="order-item">
             <strong>{{ u.name }}</strong> · <span class="badge">{{ u.role }}</span><br/>
-            Phone: {{ u.phone }} · Role: {{ u.role }}
+            Phone: {{ u.phone }}{% if u.car_type %} · Car: {{ u.car_type }} ({{ u.car_plate }}){% endif %}
           </div>
           {% else %}
           <div style="color:var(--muted); font-size:13px;">No registered accounts yet.</div>
@@ -674,9 +726,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         email_auth: "Gmail လိပ်စာ",
         gmail_phone: "ဖုန်းနံပါတ်",
         reg_name: "အမည်",
+        drv_photo: "ယာဉ်မောင်းမျက်နှာပုံ (Driver Photo - မဖြစ်မနေထည့်ရန်)",
+        car_type: "ကားအမျိုးအစား (Car Type)",
+        car_plate: "ကားနံပါတ် (Car Plate)",
         reg_nrc: "မှတ်ပုံတင် (NRC / ID Card)",
         reg_addr: "နေရပ်လိပ်စာ",
-        reg_photo: "ပုံ",
         drv_pay_title: "Driver Payment / Bank ချိတ်ဆက်ရန်",
         drv_bank: "ဘဏ်အကောင့် (KBZ / AYA / CB)",
         register: "အကောင့်ဖွင့်ပြီး ဝင်မည်",
@@ -715,9 +769,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         email_auth: "Gmail Address",
         gmail_phone: "Phone Number",
         reg_name: "Full Name",
+        drv_photo: "Driver Face Photo (Required)",
+        car_type: "Car Type",
+        car_plate: "Car Plate",
         reg_nrc: "NRC / ID Card Number",
         reg_addr: "Address",
-        reg_photo: "Photo",
         drv_pay_title: "Driver Payment / Bank Accounts",
         drv_bank: "Bank Account (KBZ / AYA / CB)",
         register: "Create Account & Enter",
@@ -791,17 +847,18 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const mapIds = {
         t_auth_sub: "auth_sub", t_lbl_phone_auth: "phone_auth", t_btn_send_otp: "send_otp",
         t_lbl_otp_code: "otp_code", t_btn_verify_otp: "verify_otp", t_lbl_email_auth: "email_auth",
-        t_lbl_gmail_phone: "gmail_phone", t_lbl_reg_name: "reg_name", t_lbl_reg_nrc: "reg_nrc",
-        t_lbl_reg_addr: "reg_addr", t_lbl_reg_photo: "reg_photo", t_drv_pay_title: "drv_pay_title",
-        t_lbl_drv_bank: "drv_bank", t_btn_register: "register", t_btn_logout: "logout",
-        t_sec_service: "sec_service", t_lbl_name: "lbl_name", t_lbl_phone: "lbl_phone",
-        t_taxi_panel: "taxi_panel", t_lbl_taxi_pickup: "taxi_pickup", t_lbl_taxi_dropoff: "taxi_dropoff",
-        t_lbl_taxi_note: "taxi_note", t_lbl_deliv_pickup: "deliv_pickup", t_lbl_deliv_dropoff: "deliv_dropoff",
-        t_lbl_deliv_note: "deliv_note", t_pay_panel: "pay_panel", t_lbl_user_bank: "user_bank",
-        t_lbl_pay_method: "pay_method", t_lbl_promo: "promo_lbl", t_dist_lbl: "dist_lbl",
-        t_map_hint: "map_hint", t_fare_lbl: "fare_lbl", t_drv_total_lbl: "drv_total_lbl",
-        t_drv_cut_lbl: "drv_cut_lbl", t_drv_net_lbl: "drv_net_lbl", t_dispatch_title: "dispatch_title",
-        t_sec_map: "sec_map", t_sec_orders: "sec_orders"
+        t_lbl_gmail_phone: "gmail_phone", t_lbl_reg_name: "reg_name", t_lbl_drv_photo: "drv_photo",
+        t_lbl_car_type: "car_type", t_lbl_car_plate: "car_plate", t_lbl_reg_nrc: "reg_nrc",
+        t_lbl_reg_addr: "reg_addr", t_drv_pay_title: "drv_pay_title", t_lbl_drv_bank: "drv_bank",
+        t_btn_register: "register", t_btn_logout: "logout", t_sec_service: "sec_service",
+        t_lbl_name: "lbl_name", t_lbl_phone: "lbl_phone", t_taxi_panel: "taxi_panel",
+        t_lbl_taxi_pickup: "taxi_pickup", t_lbl_taxi_dropoff: "taxi_dropoff", t_lbl_taxi_note: "taxi_note",
+        t_lbl_deliv_pickup: "deliv_pickup", t_lbl_deliv_dropoff: "deliv_dropoff", t_lbl_deliv_note: "deliv_note",
+        t_pay_panel: "pay_panel", t_lbl_user_bank: "user_bank", t_lbl_pay_method: "pay_method",
+        t_lbl_promo: "promo_lbl", t_dist_lbl: "dist_lbl", t_map_hint: "map_hint",
+        t_fare_lbl: "fare_lbl", t_drv_total_lbl: "drv_total_lbl", t_drv_cut_lbl: "drv_cut_lbl",
+        t_drv_net_lbl: "drv_net_lbl", t_dispatch_title: "dispatch_title", t_sec_map: "sec_map",
+        t_sec_orders: "sec_orders"
       };
       for (const [elId, key] of Object.entries(mapIds)) {
         const el = document.getElementById(elId);
@@ -898,10 +955,18 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         return showAuthMsg(currentLang === "en" ? "Name and phone are required." : "အမည်နှင့် ဖုန်းနံပါတ် ဖြည့်ပေးပါ။", true);
       }
 
+      const carType = regRole === "driver" ? document.getElementById("regCarType").value.trim() : "";
+      const carPlate = regRole === "driver" ? document.getElementById("regCarPlate").value.trim() : "";
       const nrc = regRole === "driver" ? document.getElementById("regNrc").value.trim() : "";
       const address = regRole === "driver" ? document.getElementById("regAddress").value.trim() : "";
-      if (regRole === "driver" && (!nrc || !address)) {
-        return showAuthMsg(currentLang === "en" ? "Driver NRC and address required." : "Driver မှတ်ပုံတင်နှင့် လိပ်စာ ဖြည့်ပေးပါ။", true);
+
+      if (regRole === "driver") {
+        if (!photoBase64) {
+          return showAuthMsg(currentLang === "en" ? "Driver photo is required." : "ယာဉ်မောင်းမျက်နှာပုံ မဖြစ်မနေ ထည့်ပေးပါ။", true);
+        }
+        if (!carType || !carPlate) {
+          return showAuthMsg(currentLang === "en" ? "Car type and car plate are required." : "ကားအမျိုးအစားနှင့် ကားနံပါတ် ဖြည့်ပေးပါ။", true);
+        }
       }
 
       const payments = {
@@ -920,6 +985,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           role: regRole, name, phone, email, nrc, address,
+          car_type: carType, car_plate: carPlate,
           photo_data: regRole === "driver" ? photoBase64 : "",
           payments
         })
@@ -1080,27 +1146,60 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       dropoffMarker.on("drag", recalcFare);
     }
 
-    function startTaxiApproach(driverName, startLat, startLng) {
+    function showAssignedDriverCard(drv) {
+      const card = document.getElementById("assignedDriverCard");
+      const img = document.getElementById("assignedDrvImg");
+      const fb = document.getElementById("assignedDrvFb");
+      const nameEl = document.getElementById("assignedDrvName");
+      const typeEl = document.getElementById("assignedDrvCarType");
+      const plateEl = document.getElementById("assignedDrvPlate");
+
+      card.style.display = "flex";
+      nameEl.textContent = `ယာဉ်မောင်း: ${drv.name || "Driver"}`;
+      typeEl.textContent = `ကားအမျိုးအစား: ${drv.car_type || "Standard TAXI"}`;
+      plateEl.textContent = `ကားနံပါတ်: ${drv.car_plate || "YGN-0000"}`;
+
+      if (drv.photo_data) {
+        img.src = drv.photo_data;
+        img.style.display = "block";
+        fb.style.display = "none";
+      } else {
+        img.style.display = "none";
+        fb.style.display = "grid";
+        fb.textContent = (drv.name || "DR").slice(0, 2).toUpperCase();
+      }
+    }
+
+    function startTaxiApproach(drv) {
       if (taxiSimTimer) clearInterval(taxiSimTimer);
       if (!map || !pickupMarker) return;
 
+      showAssignedDriverCard(drv);
+
       const target = pickupMarker.getLatLng();
-      let curLat = Number(startLat || (target.lat + 0.015));
-      let curLng = Number(startLng || (target.lng + 0.015));
+      let curLat = Number(drv.lat || (target.lat + 0.015));
+      let curLng = Number(drv.lng || (target.lng + 0.015));
+
+      const avatarHtml = drv.photo_data
+        ? `<img src="${drv.photo_data}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid #00b14f;" />`
+        : `<span style="background:#008c3e;color:#fff;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">TAXI</span>`;
 
       const taxiIcon = L.divIcon({
         className: "",
-        html: `<div style="background:#f59e0b;color:#111;border:2px solid #008c3e;border-radius:999px;padding:3px 8px;font-weight:800;font-size:11px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">TAXI</div>`,
-        iconSize: [44, 22],
-        iconAnchor: [22, 11]
+        html: `<div style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#111;border:2px solid #008c3e;border-radius:999px;padding:3px 8px;font-weight:800;font-size:11px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.25);">${avatarHtml}<span>${drv.car_plate || "TAXI"}</span></div>`,
+        iconSize: [96, 32],
+        iconAnchor: [48, 16]
       });
 
       if (taxiMarker) map.removeLayer(taxiMarker);
       if (taxiApproachLine) map.removeLayer(taxiApproachLine);
 
-      taxiMarker = L.marker([curLat, curLng], { icon: taxiIcon }).addTo(map).bindPopup(`${driverName} (TAXI)`).openPopup();
+      taxiMarker = L.marker([curLat, curLng], { icon: taxiIcon })
+        .addTo(map)
+        .bindPopup(`${drv.name} · ${drv.car_type || "TAXI"} (${drv.car_plate || ""})`)
+        .openPopup();
       taxiApproachLine = L.polyline([[curLat, curLng], [target.lat, target.lng]], {
-        color: "#f59e0b", weight: 3, dashArray: "6,6"
+        color: "#00b14f", weight: 3, dashArray: "6,6"
       }).addTo(map);
 
       const banner = document.getElementById("liveBanner");
@@ -1119,7 +1218,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           curLng = dest.lng;
           taxiMarker.setLatLng([curLat, curLng]);
           taxiApproachLine.setLatLngs([[curLat, curLng], [dest.lat, dest.lng]]);
-          statusEl.textContent = `ကားရပါပြီ · ${driverName} ကားရောက်နေပါပြီ။`;
+          statusEl.textContent = `ကားရပါပြီ · ${drv.name} (${drv.car_plate || ""}) ကားရောက်နေပါပြီ။`;
           locEl.textContent = `GPS: ${curLat.toFixed(5)}, ${curLng.toFixed(5)} · 0.00 km`;
           clearInterval(taxiSimTimer);
           return;
@@ -1130,7 +1229,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         taxiMarker.setLatLng([curLat, curLng]);
         taxiApproachLine.setLatLngs([[curLat, curLng], [dest.lat, dest.lng]]);
         const kmLeft = haversineKm({ lat: curLat, lng: curLng }, dest).toFixed(2);
-        statusEl.textContent = `ကားရပါပြီ · ကားလာနေပါပြီ (${driverName})`;
+        statusEl.textContent = `ကားရပါပြီ · ကားလာနေပါပြီ (${drv.name})`;
         locEl.textContent = `ကားရောက်ရှိနေရာ GPS: ${curLat.toFixed(5)}, ${curLng.toFixed(5)} · ကျန်အကွာအဝေး: ${kmLeft} km`;
       }, 900);
     }
@@ -1178,7 +1277,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       }
       body.innerHTML = `
         <div style="margin-bottom:8px;">
-          (${idx + 1}/${list.length}) <strong>${currentDrv.name}</strong> (${currentDrv.dist_km} km) · ${currentDrv.payment_acc}
+          (${idx + 1}/${list.length}) <strong>${currentDrv.name}</strong> (${currentDrv.car_type || "TAXI"} · ${currentDrv.car_plate || ""}) · ${currentDrv.dist_km} km
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-sm btn-accept" onclick="dispatchAction('${order.id}', 'accept')">Accept</button>
@@ -1201,7 +1300,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           const list = data.order.nearby_drivers || [];
           const idx = data.order.dispatch_index || 0;
           const drv = list[idx] || {};
-          startTaxiApproach(data.order.assigned_driver, drv.lat, drv.lng);
+          startTaxiApproach(drv);
         }
       }
     }
@@ -1242,6 +1341,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const banner = document.getElementById("liveBanner");
       const statusEl = document.getElementById("liveStatusText");
       const locEl = document.getElementById("liveLocText");
+      document.getElementById("assignedDriverCard").style.display = "none";
 
       const isTaxi = selectedService.category === "taxi";
       const pickup = isTaxi ? document.getElementById("taxi_pickup").value : document.getElementById("deliv_pickup").value;
@@ -1363,6 +1463,9 @@ def build_nearby_drivers(lat, lng, channel):
         pool.append({
             "id": did,
             "name": d.get("name", "Driver"),
+            "car_type": d.get("car_type") or "Standard TAXI",
+            "car_plate": d.get("car_plate") or "YGN-0000",
+            "photo_data": d.get("photo_data") or "",
             "dist_km": dist,
             "lat": d_lat,
             "lng": d_lng,
@@ -1445,13 +1548,15 @@ def register_account():
     email = (data.get("email") or "").strip().lower()
     nrc = (data.get("nrc") or "").strip()
     address = (data.get("address") or "").strip()
+    car_type = (data.get("car_type") or "").strip()
+    car_plate = (data.get("car_plate") or "").strip()
     photo_data = data.get("photo_data") or ""
     payments = data.get("payments") or {}
 
     if not name or not phone:
         return jsonify({"ok": False, "error": "Name and phone are required."}), 400
-    if role == "driver" and (not nrc or not address):
-        return jsonify({"ok": False, "error": "Driver NRC and address are required."}), 400
+    if role == "driver" and (not photo_data or not car_type or not car_plate):
+        return jsonify({"ok": False, "error": "Driver photo, car type, and car plate are required."}), 400
 
     users = load_json(USERS_FILE)
     user = {
@@ -1462,6 +1567,8 @@ def register_account():
         "email": email,
         "nrc": nrc,
         "address": address,
+        "car_type": car_type,
+        "car_plate": car_plate,
         "photo_data": photo_data,
         "payments": payments,
         "lat": 16.825,
