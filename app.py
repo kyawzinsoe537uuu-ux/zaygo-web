@@ -24,11 +24,10 @@ SERVICES = [
         "name": "TAXI",
         "title": "SwiftGo TAXI",
         "category": "taxi",
-        "my_label": "တက္ကစီ ခရီးစဉ်",
-        "en_label": "Taxi Trip",
         "base_fare": 3000,
         "per_km": 800,
         "badge_bg": "#f3f6f4",
+        "show_label": False,
         "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10.5 7.5H17.5L16.8 5.5H11.2L10.5 7.5Z" fill="#eab308"/>
           <path d="M5.5 17.5L7.4 10.5C7.7 9.4 8.7 8.7 9.8 8.7H18.2C19.3 8.7 20.3 9.4 20.6 10.5L22.5 17.5V20.5H19.8V18.8H8.2V20.5H5.5V17.5Z" stroke="#007a36" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
@@ -43,11 +42,10 @@ SERVICES = [
         "name": "Food",
         "title": "SwiftGo Food",
         "category": "delivery",
-        "my_label": "စားသောက်ဆိုင် ပို့ဆောင်ရေး",
-        "en_label": "Food Delivery",
         "base_fare": 2500,
         "per_km": 600,
         "badge_bg": "#f3f6f4",
+        "show_label": True,
         "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="14" cy="7.2" r="1.5" fill="#ea580c"/>
           <line x1="14" y1="8.7" x2="14" y2="10.5" stroke="#ea580c" stroke-width="1.7" stroke-linecap="round"/>
@@ -63,11 +61,10 @@ SERVICES = [
         "name": "Mart",
         "title": "SwiftGo Mart",
         "category": "delivery",
-        "my_label": "ကုန်ခြောက် / ဆေးဆိုင် ပို့ဆောင်ရေး",
-        "en_label": "Mart & Pharmacy",
         "base_fare": 2000,
         "per_km": 500,
         "badge_bg": "#f3f6f4",
+        "show_label": False,
         "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10.5 9.5V7.5C10.5 5.6 12 4.2 14 4.2C16 4.2 17.5 5.6 17.5 7.5V9.5" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round"/>
           <path d="M6.8 9.5H21.2L22.3 22.8H5.7L6.8 9.5Z" stroke="#007a36" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
@@ -194,7 +191,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     :root {
       --grab: #00b14f;
       --grab-dark: #007a36;
-      --grab-accent: #10d466;
       --grab-soft: rgba(0, 177, 79, 0.10);
       --bg: #eef3f0;
       --card: #ffffff;
@@ -332,15 +328,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       display: grid; place-items: center; border: 1px solid var(--border);
     }
     .svc-tile strong { display: block; font-size: 14px; font-weight: 800; }
-    .svc-tile small { font-size: 11px; color: var(--muted); }
 
     .pay-logo-strip {
       display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
     }
     .pay-logo-badge {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      background: var(--card); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid transparent;
     }
     .pay-dot {
       width: 14px; height: 14px; border-radius: 50%; display: inline-grid; place-items: center;
@@ -578,11 +573,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
             <button type="button" class="svc-tile {% if loop.first %}active{% endif %}"
                     data-id="{{ s.id }}" data-category="{{ s.category }}"
                     data-title="{{ s.title }}"
-                    data-my="{{ s.my_label }}" data-en="{{ s.en_label }}"
                     data-base="{{ s.base_fare }}" data-km="{{ s.per_km }}">
               <div class="svc-icon" style="background:{{ s.badge_bg }};">{{ s.svg | safe }}</div>
+              {% if s.show_label %}
               <strong>{{ s.name }}</strong>
-              <small class="svc-sub">{{ s.my_label }}</small>
+              {% endif %}
             </button>
             {% endfor %}
           </div>
@@ -628,11 +623,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
                 <input id="userKpay" onchange="saveUserPayments()" />
               </div>
               <div>
-                <div class="lbl-with-logo"><span class="pay-dot" style="background:#eab308;color:#111;">W</span><span>WavePay</span></div>
+                <div class="lbl-with-logo"><span class="pay-dot" style="background:#ffd400;color:#111;">W</span><span>WavePay</span></div>
                 <input id="userWavepay" onchange="saveUserPayments()" />
               </div>
               <div>
-                <div class="lbl-with-logo"><span class="pay-dot" style="background:#dc2626;">A</span><span>AYA / CB Pay</span></div>
+                <div class="lbl-with-logo"><span class="pay-dot" style="background:#d32f2f;">A</span><span>AYA / CB Pay</span></div>
                 <input id="userOtherPay" onchange="saveUserPayments()" />
               </div>
               <div>
@@ -669,6 +664,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           </div>
 
           <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">TAXI ခေါ်မည်</button>
+          <div id="msg" style="margin-top:8px; font-size:12px; font-weight:700; text-align:center;"></div>
 
           <div class="live-banner" id="liveBanner">
             <div id="liveStatusText"></div>
@@ -796,19 +792,19 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     const SERVER_ADMIN_PIN = "{{ admin_pin }}";
 
     const PAY_META = {
-      "KPay":     { code: "K",  bg: "#0056d2", fg: "#ffffff" },
-      "WavePay":  { code: "W",  bg: "#eab308", fg: "#111111" },
-      "AYA Pay":  { code: "A",  bg: "#dc2626", fg: "#ffffff" },
-      "CB Pay":   { code: "CB", bg: "#0284c7", fg: "#ffffff" },
-      "KBZ Bank": { code: "KB", bg: "#0056d2", fg: "#ffffff" },
-      "AYA Bank": { code: "AY", bg: "#b91c1c", fg: "#ffffff" },
-      "CB Bank":  { code: "CB", bg: "#0369a1", fg: "#ffffff" },
-      "Cash":     { code: "MM", bg: "#008c3e", fg: "#ffffff" }
+      "KPay":     { code: "K",  bg: "#0056d2", fg: "#ffffff", pillBg: "#0056d2", pillFg: "#ffffff" },
+      "WavePay":  { code: "W",  bg: "#111111", fg: "#ffd400", pillBg: "#ffd400", pillFg: "#111111" },
+      "AYA Pay":  { code: "A",  bg: "#ffffff", fg: "#d32f2f", pillBg: "#d32f2f", pillFg: "#ffffff" },
+      "CB Pay":   { code: "CB", bg: "#ffffff", fg: "#1565c0", pillBg: "#1565c0", pillFg: "#ffffff" },
+      "KBZ Bank": { code: "KB", bg: "#ffffff", fg: "#0056d2", pillBg: "#0056d2", pillFg: "#ffffff" },
+      "AYA Bank": { code: "AY", bg: "#ffffff", fg: "#b71c1c", pillBg: "#b71c1c", pillFg: "#ffffff" },
+      "CB Bank":  { code: "CB", bg: "#ffffff", fg: "#0d47a1", pillBg: "#0d47a1", pillFg: "#ffffff" },
+      "Cash":     { code: "MM", bg: "#ffffff", fg: "#008c3e", pillBg: "#008c3e", pillFg: "#ffffff" }
     };
 
     function renderPayLogoBadge(ch) {
-      const m = PAY_META[ch] || { code: "P", bg: "#008c3e", fg: "#ffffff" };
-      return `<span class="pay-logo-badge"><span class="pay-dot" style="background:${m.bg};color:${m.fg};">${m.code}</span><span>${ch}</span></span>`;
+      const m = PAY_META[ch] || { code: "P", bg: "#fff", fg: "#008c3e", pillBg: "#008c3e", pillFg: "#fff" };
+      return `<span class="pay-logo-badge" style="background:${m.pillBg};color:${m.pillFg};"><span class="pay-dot" style="background:${m.bg};color:${m.fg};">${m.code}</span><span>${ch}</span></span>`;
     }
 
     function initPayLogoStrip() {
@@ -918,8 +914,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       id: "{{ services[0].id }}",
       category: "{{ services[0].category }}",
       title: "{{ services[0].title }}",
-      myLabel: "{{ services[0].my_label }}",
-      enLabel: "{{ services[0].en_label }}",
       base: Number("{{ services[0].base_fare }}"),
       perKm: Number("{{ services[0].per_km }}")
     };
@@ -970,10 +964,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const noOrd = document.getElementById("t_no_orders");
       if (noOrd) noOrd.textContent = t.no_orders;
 
-      document.querySelectorAll(".svc-tile").forEach(btn => {
-        const sub = btn.querySelector(".svc-sub");
-        if (sub) sub.textContent = lang === "en" ? btn.dataset.en : btn.dataset.my;
-      });
       syncServicePanel();
       updatePaymentNote();
     }
@@ -1233,10 +1223,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     function syncServicePanel() {
       const isTaxi = selectedService.category === "taxi";
-      const lbl = currentLang === "en" ? selectedService.enLabel : selectedService.myLabel;
       document.getElementById("taxiPanel").style.display = isTaxi ? "block" : "none";
       document.getElementById("deliveryPanel").style.display = isTaxi ? "none" : "block";
-      document.getElementById("deliveryHeading").textContent = `${selectedService.title} — ${lbl}`;
+      document.getElementById("deliveryHeading").textContent = selectedService.title;
       document.getElementById("submitBtn").textContent = currentLang === "en"
         ? (isTaxi ? "Request TAXI" : "Request Delivery")
         : (isTaxi ? "TAXI ခေါ်မည်" : "ပစ္စည်းပို့အော်ဒါတင်မည်");
@@ -1261,8 +1250,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           id: btn.dataset.id,
           category: btn.dataset.category,
           title: btn.dataset.title,
-          myLabel: btn.dataset.my,
-          enLabel: btn.dataset.en,
           base: Number(btn.dataset.base),
           perKm: Number(btn.dataset.km)
         };
