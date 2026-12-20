@@ -19,10 +19,9 @@ COMMISSION_RATE = 0.15
 OTP_STORE = {}
 
 SERVICES = [
-    {"id": "ride", "name": "Ride", "title": "SwiftGo Ride", "category": "ride", "code": "RD", "my_label": "ကား / ဆိုင်ကယ် ခရီးစဉ်", "en_label": "Car & Bike Trip", "base_fare": 3000, "per_km": 800},
+    {"id": "taxi", "name": "TAXI", "title": "SwiftGo TAXI", "category": "taxi", "code": "TX", "my_label": "တက္ကစီ ခရီးစဉ်", "en_label": "Taxi Trip", "base_fare": 3000, "per_km": 800},
     {"id": "food", "name": "Food", "title": "SwiftGo Food", "category": "delivery", "code": "FD", "my_label": "စားသောက်ဆိုင် ပို့ဆောင်ရေး", "en_label": "Food Delivery", "base_fare": 2500, "per_km": 600},
     {"id": "mart", "name": "Mart", "title": "SwiftGo Mart", "category": "delivery", "code": "MT", "my_label": "ကုန်ခြောက် / ဆေးဆိုင် ပို့ဆောင်ရေး", "en_label": "Mart & Pharmacy", "base_fare": 2000, "per_km": 500},
-    {"id": "express", "name": "Express", "title": "SwiftGo Express", "category": "delivery", "code": "EX", "my_label": "ပါဆယ်ပို့ဆောင်ရေး", "en_label": "Parcel Express", "base_fare": 2200, "per_km": 550},
 ]
 
 PAYMENT_CHANNELS = ["KPay", "WavePay", "AYA Pay", "CB Pay", "KBZ Bank", "AYA Bank", "CB Bank", "Cash"]
@@ -39,7 +38,7 @@ DEFAULT_DRIVERS = [
         "photo_data": "",
         "lat": 16.842,
         "lng": 96.178,
-        "vehicle": "Car",
+        "vehicle": "Taxi",
         "payments": {
             "KPay": "09880163068",
             "WavePay": "09880163068",
@@ -62,7 +61,7 @@ DEFAULT_DRIVERS = [
         "photo_data": "",
         "lat": 16.828,
         "lng": 96.166,
-        "vehicle": "Car",
+        "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001102",
             "WavePay": "09770001102",
@@ -85,7 +84,7 @@ DEFAULT_DRIVERS = [
         "photo_data": "",
         "lat": 16.805,
         "lng": 96.155,
-        "vehicle": "Bike",
+        "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001103",
             "WavePay": "09770001103",
@@ -108,7 +107,7 @@ DEFAULT_DRIVERS = [
         "photo_data": "",
         "lat": 16.782,
         "lng": 96.158,
-        "vehicle": "Car",
+        "vehicle": "Taxi",
         "payments": {
             "KPay": "09770001104",
             "WavePay": "09770001104",
@@ -252,8 +251,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .card h3 { margin: 0 0 12px; font-size: 15px; }
 
-    .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
-    @media (max-width: 520px) { .service-grid { grid-template-columns: repeat(2, 1fr); } }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 520px) { .service-grid { grid-template-columns: 1fr; } }
     .svc-tile {
       border: 2px solid transparent; background: var(--panel); border-radius: 16px;
       padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.15s ease;
@@ -454,14 +453,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           <label id="t_lbl_phone">ဖုန်းနံပါတ်</label>
           <input id="phone" />
 
-          <div class="flow-panel" id="ridePanel">
-            <div class="flow-title" id="t_ride_panel">Ride / ခရီးစဉ်</div>
-            <label id="t_lbl_ride_pickup">စတင်ထွက်ခွာမည့်နေရာ (Pickup)</label>
-            <input id="ride_pickup" />
-            <label id="t_lbl_ride_dropoff">သွားမည့်နေရာ (Dropoff)</label>
-            <input id="ride_dropoff" />
-            <label id="t_lbl_ride_note">မှတ်ချက်</label>
-            <input id="ride_note" />
+          <div class="flow-panel" id="taxiPanel">
+            <div class="flow-title" id="t_taxi_panel">TAXI / တက္ကစီ ခရီးစဉ်</div>
+            <label id="t_lbl_taxi_pickup">စတင်ထွက်ခွာမည့်နေရာ (Pickup)</label>
+            <input id="taxi_pickup" />
+            <label id="t_lbl_taxi_dropoff">သွားမည့်နေရာ (Dropoff)</label>
+            <input id="taxi_dropoff" />
+            <label id="t_lbl_taxi_note">မှတ်ချက်</label>
+            <input id="taxi_note" />
           </div>
 
           <div class="flow-panel" id="deliveryPanel" style="display:none;">
@@ -496,7 +495,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           <div class="fare-box">
             <div>
               <div><span id="t_dist_lbl">အကွာအဝေး</span>: <strong id="distText">3.50 km</strong></div>
-              <small id="t_map_hint" style="color:var(--muted);">Map Marker နှစ်ခုကို ရွှေ့နိုင်ပါသည်</small>
+              <small id="t_map_hint" style="color:var(--muted);">Map Marker နှစ်ခုကို ရွှေ့ကြည့်နိုင်ပါသည်</small>
             </div>
             <div style="text-align:right;">
               <div id="t_fare_lbl" style="font-size:11px; color:var(--muted);">ကျသင့်ငွေ (Auto)</div>
@@ -510,11 +509,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
             <div class="row net"><span id="t_drv_net_lbl">Driver ရငွေ</span><span id="drvNet">0 MMK</span></div>
           </div>
 
-          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">ခရီးစဉ်တောင်းဆိုမည်</button>
+          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">တက္ကစီခေါ်မည်</button>
           <div id="msg" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
 
           <div class="dispatch-box" id="dispatchBox" style="display:none;">
-            <div class="flow-title" id="t_dispatch_title">အနီးအနား ကားများ (Nearby Dispatch)</div>
+            <div class="flow-title" id="t_dispatch_title">အနီးအနား TAXI များ (Nearby Dispatch)</div>
             <div id="dispatchBody"></div>
           </div>
         </div>
@@ -555,7 +554,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- ADMIN ONLY VIEW (Only visible when Admin mode is active) -->
+      <!-- ADMIN ONLY VIEW -->
       <div class="admin-only">
         <div class="card">
           <h3>Admin Dashboard (Admin Only)</h3>
@@ -628,10 +627,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         sec_service: "ဝန်ဆောင်မှု ရွေးချယ်ပါ",
         lbl_name: "အမည်",
         lbl_phone: "ဖုန်းနံပါတ်",
-        ride_panel: "Ride / ခရီးစဉ်",
-        ride_pickup: "စတင်ထွက်ခွာမည့်နေရာ (Pickup)",
-        ride_dropoff: "သွားမည့်နေရာ (Dropoff)",
-        ride_note: "မှတ်ချက်",
+        taxi_panel: "TAXI / တက္ကစီ ခရီးစဉ်",
+        taxi_pickup: "စတင်ထွက်ခွာမည့်နေရာ (Pickup)",
+        taxi_dropoff: "သွားမည့်နေရာ (Dropoff)",
+        taxi_note: "မှတ်ချက်",
         deliv_pickup: "ပစ္စည်းထွက်ခွာမည့်နေရာ (Pickup)",
         deliv_dropoff: "ပစ္စည်းပို့ဆောင်မည့်နေရာ (Dropoff)",
         deliv_note: "ပစ္စည်းအသေးစိတ်",
@@ -640,12 +639,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         pay_method: "ငွေပေးချေမှုနည်းလမ်း",
         promo_lbl: "Promo Code (SWIFT10 / GO500)",
         dist_lbl: "အကွာအဝေး",
-        map_hint: "Map Marker နှစ်ခုကို ရွှေ့နိုင်ပါသည်",
+        map_hint: "Map Marker နှစ်ခုကို ရွှေ့ကြည့်နိုင်ပါသည်",
         fare_lbl: "ကျသင့်ငွေ (Auto)",
         drv_total_lbl: "စုစုပေါင်း",
         drv_cut_lbl: `Admin (${COMM_PCT}%)`,
         drv_net_lbl: "Driver ရငွေ",
-        dispatch_title: "အနီးအနား ကားများ (Nearby Dispatch)",
+        dispatch_title: "အနီးအနား TAXI များ (Nearby Dispatch)",
         sec_map: "မြေပုံ",
         sec_orders: "အော်ဒါများ",
         no_orders: "အော်ဒါ မရှိသေးပါ။"
@@ -669,10 +668,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         sec_service: "Select Service",
         lbl_name: "Name",
         lbl_phone: "Phone",
-        ride_panel: "Ride",
-        ride_pickup: "Pickup Location",
-        ride_dropoff: "Dropoff Location",
-        ride_note: "Note",
+        taxi_panel: "TAXI",
+        taxi_pickup: "Pickup Location",
+        taxi_dropoff: "Dropoff Location",
+        taxi_note: "Note",
         deliv_pickup: "Pickup Location",
         deliv_dropoff: "Dropoff Location",
         deliv_note: "Item Details",
@@ -738,8 +737,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         t_lbl_reg_addr: "reg_addr", t_lbl_reg_photo: "reg_photo", t_drv_pay_title: "drv_pay_title",
         t_lbl_drv_bank: "drv_bank", t_btn_register: "register", t_btn_logout: "logout",
         t_sec_service: "sec_service", t_lbl_name: "lbl_name", t_lbl_phone: "lbl_phone",
-        t_ride_panel: "ride_panel", t_lbl_ride_pickup: "ride_pickup", t_lbl_ride_dropoff: "ride_dropoff",
-        t_lbl_ride_note: "ride_note", t_lbl_deliv_pickup: "deliv_pickup", t_lbl_deliv_dropoff: "deliv_dropoff",
+        t_taxi_panel: "taxi_panel", t_lbl_taxi_pickup: "taxi_pickup", t_lbl_taxi_dropoff: "taxi_dropoff",
+        t_lbl_taxi_note: "taxi_note", t_lbl_deliv_pickup: "deliv_pickup", t_lbl_deliv_dropoff: "deliv_dropoff",
         t_lbl_deliv_note: "deliv_note", t_pay_panel: "pay_panel", t_lbl_user_bank: "user_bank",
         t_lbl_pay_method: "pay_method", t_lbl_promo: "promo_lbl", t_dist_lbl: "dist_lbl",
         t_map_hint: "map_hint", t_fare_lbl: "fare_lbl", t_drv_total_lbl: "drv_total_lbl",
@@ -953,14 +952,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
 
     function syncServicePanel() {
-      const isRide = selectedService.category === "ride";
+      const isTaxi = selectedService.category === "taxi";
       const lbl = currentLang === "en" ? selectedService.enLabel : selectedService.myLabel;
-      document.getElementById("ridePanel").style.display = isRide ? "block" : "none";
-      document.getElementById("deliveryPanel").style.display = isRide ? "none" : "block";
+      document.getElementById("taxiPanel").style.display = isTaxi ? "block" : "none";
+      document.getElementById("deliveryPanel").style.display = isTaxi ? "none" : "block";
       document.getElementById("deliveryHeading").textContent = `${selectedService.title} — ${lbl}`;
       document.getElementById("submitBtn").textContent = currentLang === "en"
-        ? (isRide ? "Request Ride" : "Request Delivery")
-        : (isRide ? "ခရီးစဉ်တောင်းဆိုမည်" : "ပစ္စည်းပို့အော်ဒါတင်မည်");
+        ? (isTaxi ? "Request TAXI" : "Request Delivery")
+        : (isTaxi ? "တက္ကစီခေါ်မည်" : "ပစ္စည်းပို့အော်ဒါတင်မည်");
     }
 
     function updatePaymentNote() {
@@ -1003,9 +1002,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
 
     function initMap() {
-      map = L.map("map").setView([16.825, 96.165], 12);
+      map = L.map("map", { attributionControl: false }).setView([16.825, 96.165], 12);
+      L.control.attribution({ prefix: false }).addTo(map);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
+        attribution: "OpenStreetMap"
       }).addTo(map);
       pickupMarker = L.marker([16.844, 96.182], { draggable: true }).addTo(map).bindPopup("Pickup").openPopup();
       dropoffMarker = L.marker([16.775, 96.159], { draggable: true }).addTo(map).bindPopup("Dropoff");
@@ -1054,7 +1054,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         return;
       }
       if (!currentDrv) {
-        body.innerHTML = `<div>${currentLang === "en" ? "No more nearby drivers." : "အနီးအနား ကားများ ကုန်သွားပါပြီ။"}</div>`;
+        body.innerHTML = `<div>${currentLang === "en" ? "No more nearby drivers." : "အနီးအနား TAXI များ ကုန်သွားပါပြီ။"}</div>`;
         return;
       }
       body.innerHTML = `
@@ -1114,10 +1114,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     async function submitOrder() {
       const msgEl = document.getElementById("msg");
-      const isRide = selectedService.category === "ride";
-      const pickup = isRide ? document.getElementById("ride_pickup").value : document.getElementById("deliv_pickup").value;
-      const dropoff = isRide ? document.getElementById("ride_dropoff").value : document.getElementById("deliv_dropoff").value;
-      const item_note = isRide ? document.getElementById("ride_note").value : document.getElementById("deliv_note").value;
+      const isTaxi = selectedService.category === "taxi";
+      const pickup = isTaxi ? document.getElementById("taxi_pickup").value : document.getElementById("deliv_pickup").value;
+      const dropoff = isTaxi ? document.getElementById("taxi_dropoff").value : document.getElementById("deliv_dropoff").value;
+      const item_note = isTaxi ? document.getElementById("taxi_note").value : document.getElementById("deliv_note").value;
       const pLat = pickupMarker ? pickupMarker.getLatLng().lat : 16.844;
       const pLng = pickupMarker ? pickupMarker.getLatLng().lng : 96.182;
 
@@ -1338,7 +1338,7 @@ def register_account():
 @app.route("/api/order", methods=["POST"])
 def create_order():
     data = request.get_json(force=True) or {}
-    service_id = data.get("service_id", "ride")
+    service_id = data.get("service_id", "taxi")
     service = next((s for s in SERVICES if s["id"] == service_id), SERVICES[0])
     customer_name = (data.get("customer_name") or "").strip()
     phone = (data.get("phone") or "").strip()
