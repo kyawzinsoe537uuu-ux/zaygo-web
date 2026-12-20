@@ -13,15 +13,16 @@ ORDERS_FILE = "orders.json"
 USERS_FILE = "users.json"
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 ADMIN_CHAT_ID = os.environ.get("ADMIN_CHAT_ID", "").strip()
+ADMIN_PIN = os.environ.get("ADMIN_PIN", "2009").strip()
 COMMISSION_RATE = 0.15
 
 OTP_STORE = {}
 
 SERVICES = [
-    {"id": "ride", "name": "Ride", "title": "SwiftGo Ride", "category": "ride", "icon": "🚗", "label": "ကား / ဆိုင်ကယ် ခရီးစဉ်", "base_fare": 3000, "per_km": 800},
-    {"id": "food", "name": "Food", "title": "SwiftGo Food", "category": "delivery", "icon": "🍔", "label": "စားသောက်ဆိုင် ပို့ဆောင်ရေး", "base_fare": 2500, "per_km": 600},
-    {"id": "mart", "name": "Mart", "title": "SwiftGo Mart", "category": "delivery", "icon": "🛒", "label": "ကုန်ခြောက် / ဆေးဆိုင် ပို့ဆောင်ရေး", "base_fare": 2000, "per_km": 500},
-    {"id": "express", "name": "Express", "title": "SwiftGo Express", "category": "delivery", "icon": "📦", "label": "ပါဆယ်ပို့ဆောင်ရေး", "base_fare": 2200, "per_km": 550},
+    {"id": "ride", "name": "Ride", "title": "SwiftGo Ride", "category": "ride", "code": "RD", "my_label": "ကား / ဆိုင်ကယ် ခရီးစဉ်", "en_label": "Car & Bike Trip", "base_fare": 3000, "per_km": 800},
+    {"id": "food", "name": "Food", "title": "SwiftGo Food", "category": "delivery", "code": "FD", "my_label": "စားသောက်ဆိုင် ပို့ဆောင်ရေး", "en_label": "Food Delivery", "base_fare": 2500, "per_km": 600},
+    {"id": "mart", "name": "Mart", "title": "SwiftGo Mart", "category": "delivery", "code": "MT", "my_label": "ကုန်ခြောက် / ဆေးဆိုင် ပို့ဆောင်ရေး", "en_label": "Mart & Pharmacy", "base_fare": 2000, "per_km": 500},
+    {"id": "express", "name": "Express", "title": "SwiftGo Express", "category": "delivery", "code": "EX", "my_label": "ပါဆယ်ပို့ဆောင်ရေး", "en_label": "Parcel Express", "base_fare": 2200, "per_km": 550},
 ]
 
 PAYMENT_CHANNELS = ["KPay", "WavePay", "AYA Pay", "CB Pay", "KBZ Bank", "AYA Bank", "CB Bank", "Cash"]
@@ -138,6 +139,16 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       --text: #1c1e1d;
       --muted: #67706b;
       --border: #e3e8e5;
+      --panel: #fafcfb;
+    }
+    body.dark-mode {
+      --grab-soft: #113320;
+      --bg: #0f1411;
+      --card: #18201b;
+      --text: #eef3f0;
+      --muted: #9aa8a0;
+      --border: #2a372f;
+      --panel: #141c17;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
@@ -158,29 +169,40 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     #authGate {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: linear-gradient(160deg, #00b14f 0%, #007d37 45%, #f3f5f4 45%);
+      background: linear-gradient(160deg, #00b14f 0%, #007d37 45%, var(--bg) 45%);
     }
     .auth-card {
-      width: 100%; max-width: 480px; background: #fff; border-radius: 22px; padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+      width: 100%; max-width: 490px; background: var(--card); border-radius: 22px; padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14); border: 1px solid var(--border);
     }
+    .auth-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .auth-card h2 { margin: 0; font-size: 22px; color: var(--grab-dark); }
     .auth-sub { margin: 6px 0 14px; color: var(--muted); font-size: 13px; }
+    .lang-row { display: inline-flex; gap: 4px; background: var(--panel); padding: 3px; border-radius: 999px; border: 1px solid var(--border); }
+    .lang-btn {
+      border: none; background: transparent; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .lang-btn.active { background: var(--grab); color: #fff; }
+    .header-actions .lang-row { background: rgba(255,255,255,0.18); border-color: transparent; }
+    .header-actions .lang-btn { color: #fff; }
+    .header-actions .lang-btn.active { background: #fff; color: var(--grab-dark); }
+
     .role-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .role-btn {
       padding: 10px; border-radius: 12px; border: 2px solid var(--border);
-      background: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+      background: var(--card); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
     }
     .role-btn.active { border-color: var(--grab); background: var(--grab-soft); color: var(--grab-dark); }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #f1f4f2; padding: 4px; border-radius: 12px; margin-bottom: 12px;
+      background: var(--panel); padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border);
     }
     .auth-tab {
       border: none; background: transparent; padding: 9px; border-radius: 9px;
       font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer;
     }
-    .auth-tab.active { background: #fff; color: var(--grab-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .auth-tab.active { background: var(--card); color: var(--grab-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .otp-banner {
       display: none; margin-top: 8px; background: #fff8e1; border: 1px dashed #f5b400;
       border-radius: 10px; padding: 8px; font-size: 12px; color: #7c5800; text-align: center; font-weight: 700;
@@ -191,14 +213,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .btn-primary:hover { background: var(--grab-dark); }
     .btn-outline {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; color: var(--text);
+      width: 100%; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text);
       padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px;
     }
     .btn-sm {
       padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn-accept { background: var(--grab); color: #fff; }
-    .btn-next { background: #eef2ef; color: var(--text); }
+    .btn-next { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
 
     #mainApp { display: none; }
     .app-header {
@@ -233,76 +255,97 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     @media (max-width: 520px) { .service-grid { grid-template-columns: repeat(2, 1fr); } }
     .svc-tile {
-      border: 2px solid transparent; background: #f6f8f7; border-radius: 16px;
+      border: 2px solid transparent; background: var(--panel); border-radius: 16px;
       padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.15s ease;
     }
     .svc-tile.active { background: var(--grab-soft); border-color: var(--grab); }
     .svc-icon {
-      width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 14px; background: #fff;
-      display: grid; place-items: center; font-size: 22px; box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 14px; background: var(--card);
+      display: grid; place-items: center; border: 1px solid var(--border);
+      font-weight: 900; font-size: 13px; letter-spacing: 0.5px; color: var(--grab-dark);
     }
     .svc-tile strong { display: block; font-size: 13px; color: var(--text); }
     .svc-tile small { font-size: 10px; color: var(--muted); }
 
     .flow-panel {
       margin-top: 12px; padding: 14px; border-radius: 14px;
-      border: 1.5px solid var(--border); background: #fafcfb;
+      border: 1.5px solid var(--border); background: var(--panel);
     }
     .flow-title { font-size: 13px; font-weight: 800; color: var(--grab-dark); margin-bottom: 8px; }
 
-    label { display: block; font-size: 12px; font-weight: 700; margin-top: 8px; margin-bottom: 4px; color: #313b35; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-top: 8px; margin-bottom: 4px; color: var(--text); }
     input, select, textarea {
       width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 13px; background: #fff;
+      border-radius: 10px; font-size: 13px; background: var(--card); color: var(--text);
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--grab); }
     #map { height: 280px; border-radius: 14px; border: 1px solid var(--border); }
 
     .pay-info {
-      margin-top: 8px; background: #f4fbf6; border: 1px solid #ccefd8;
+      margin-top: 8px; background: var(--grab-soft); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; font-size: 12px;
     }
     .fare-box {
-      background: var(--grab-soft); border: 1.5px solid #b5ebc9; border-radius: 14px;
+      background: var(--grab-soft); border: 1.5px solid var(--border); border-radius: 14px;
       padding: 14px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .fare-box strong { font-size: 20px; color: var(--grab-dark); }
 
+    /* Strict isolation: Admin sees only Admin panel; Non-Admin never sees Admin panel */
+    .admin-only { display: none; }
+    .non-admin-only { display: block; }
+    body.admin-mode .admin-only { display: block; }
+    body.admin-mode .non-admin-only { display: none; }
+    body.admin-mode .container { grid-template-columns: 1fr; }
+
     .driver-only { display: none; }
-    body.driver-mode .driver-only { display: block; }
-    body.driver-mode .customer-only { display: none; }
+    body.driver-mode:not(.admin-mode) .driver-only { display: block; }
+    body.driver-mode:not(.admin-mode) .customer-only { display: none; }
+
     .driver-box {
-      margin-top: 10px; background: #f0f9ff; border: 1px solid #bae0fd;
+      margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; font-size: 13px;
     }
     .driver-box .row { display: flex; justify-content: space-between; padding: 4px 0; }
-    .driver-box .cut { color: #c0392b; font-weight: 600; }
-    .driver-box .net { border-top: 1px dashed #8cc5f2; margin-top: 6px; padding-top: 6px; color: var(--grab-dark); font-weight: 700; font-size: 14px; }
+    .driver-box .cut { color: #ef4444; font-weight: 600; }
+    .driver-box .net { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 6px; color: var(--grab-dark); font-weight: 700; font-size: 14px; }
 
     .dispatch-box {
       margin-top: 12px; padding: 12px; border-radius: 12px;
-      background: #fffbeb; border: 1px solid #fde68a; font-size: 12px;
+      background: var(--panel); border: 1px solid var(--border); font-size: 12px;
     }
-    .order-item { border-bottom: 1px solid #eef2ef; padding: 10px 0; font-size: 13px; }
+    .order-item { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 13px; }
     .order-item:last-child { border-bottom: none; }
-    .badge { background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 520px) { .wallet-grid { grid-template-columns: 1fr; } }
     .preview-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); margin-top: 6px; display: none; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } }
+    .stat-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-box small { color: var(--muted); display: block; font-size: 11px; }
+    .stat-box strong { font-size: 18px; color: var(--grab-dark); }
   </style>
 </head>
 <body>
 
   <div id="authGate">
     <div class="auth-card">
-      <div class="logo-wrap">
-        <img src="/static/logo.png" alt="SwiftGo" class="logo-img"
-             onerror="this.style.display='none'; document.getElementById('authFb').style.display='grid';" />
-        <div id="authFb" class="logo-fallback" style="display:none;">S</div>
-        <h2>SwiftGo</h2>
+      <div class="auth-top">
+        <div class="logo-wrap">
+          <img src="/static/logo.png" alt="SwiftGo" class="logo-img"
+               onerror="this.style.display='none'; document.getElementById('authFb').style.display='grid';" />
+          <div id="authFb" class="logo-fallback" style="display:none;">S</div>
+          <h2>SwiftGo</h2>
+        </div>
+        <div class="lang-row">
+          <button type="button" class="lang-btn active" id="authLangMy" onclick="setLang('my')">မြန်မာ</button>
+          <button type="button" class="lang-btn" id="authLangEn" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" onclick="toggleDarkMode()">Dark</button>
+        </div>
       </div>
-      <p class="auth-sub">အကောင့်ဖွင့်ရန် အမျိုးအစား (Customer / Driver) ရွေးချယ်ပြီး Form ဖြည့်ပါ။</p>
+      <p class="auth-sub" id="t_auth_sub">အကောင့်ဖွင့်ရန် အမျိုးအစား (Customer / Driver) ရွေးချယ်ပြီး Form ဖြည့်ပါ။</p>
 
       <div class="role-row">
         <button type="button" class="role-btn active" id="roleCustomerBtn" onclick="setRegRole('customer')">Customer Account</button>
@@ -310,51 +353,51 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       </div>
 
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabPhone" onclick="switchAuthTab('phone')">📱 ဖုန်းနံပါတ် + OTP</button>
-        <button type="button" class="auth-tab" id="tabGmail" onclick="switchAuthTab('gmail')">✉️ Gmail ချိတ်ဆက်ရန်</button>
+        <button type="button" class="auth-tab active" id="tabPhone" onclick="switchAuthTab('phone')">Phone + OTP</button>
+        <button type="button" class="auth-tab" id="tabGmail" onclick="switchAuthTab('gmail')">Gmail</button>
       </div>
 
       <div id="phoneAuthBox">
-        <label>ဖုန်းနံပါတ်</label>
+        <label id="t_lbl_phone_auth">ဖုန်းနံပါတ်</label>
         <input id="authPhone" />
-        <button type="button" class="btn-outline" onclick="requestOtp()">OTP Code ပို့မည်</button>
+        <button type="button" class="btn-outline" id="t_btn_send_otp" onclick="requestOtp()">OTP Code ပို့မည်</button>
         <div class="otp-banner" id="otpBanner"></div>
         <div id="otpVerifyArea" style="display:none; margin-top:8px;">
-          <label>ရရှိသော OTP Code (၆ လုံး)</label>
+          <label id="t_lbl_otp_code">OTP Code (6 digits)</label>
           <input id="authOtp" maxlength="6" />
-          <button type="button" class="btn-outline" onclick="verifyOtpCode()">OTP အတည်ပြုမည်</button>
+          <button type="button" class="btn-outline" id="t_btn_verify_otp" onclick="verifyOtpCode()">OTP အတည်ပြုမည်</button>
         </div>
       </div>
 
       <div id="gmailAuthBox" style="display:none;">
-        <label>Gmail လိပ်စာ</label>
+        <label id="t_lbl_email_auth">Gmail လိပ်စာ</label>
         <input id="authEmail" type="email" />
-        <label>ဖုန်းနံပါတ် (ချိတ်ဆက်ရန်)</label>
+        <label id="t_lbl_gmail_phone">ဖုန်းနံပါတ်</label>
         <input id="authEmailPhone" />
       </div>
 
-      <label>အမည်</label>
+      <label id="t_lbl_reg_name">အမည်</label>
       <input id="regName" />
 
-      <label>မှတ်ပုံတင် (NRC / ID Card အမှတ်)</label>
+      <label id="t_lbl_reg_nrc">မှတ်ပုံတင် (NRC / ID Card)</label>
       <input id="regNrc" />
 
-      <label>နေရပ်လိပ်စာ</label>
+      <label id="t_lbl_reg_addr">နေရပ်လိပ်စာ</label>
       <input id="regAddress" />
 
-      <label>ပုံ (Photo)</label>
+      <label id="t_lbl_reg_photo">ပုံ</label>
       <input id="regPhotoFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
       <img id="regPhotoPreview" class="preview-thumb" alt="Preview" />
 
-      <div id="driverExtraFields" style="display:none; margin-top:8px; padding:10px; border-radius:12px; background:#f6faf7; border:1px solid var(--border);">
-        <div class="flow-title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
+      <div id="driverExtraFields" style="display:none; margin-top:8px; padding:10px; border-radius:12px; background:var(--panel); border:1px solid var(--border);">
+        <div class="flow-title" id="t_drv_pay_title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
         <label>KPay</label><input id="drvKpay" />
         <label>WavePay</label><input id="drvWavepay" />
         <label>AYA Pay / CB Pay</label><input id="drvOtherPay" />
-        <label>ဘဏ်အကောင့် (KBZ / AYA / CB)</label><input id="drvBank" />
+        <label id="t_lbl_drv_bank">ဘဏ်အကောင့် (KBZ / AYA / CB)</label><input id="drvBank" />
       </div>
 
-      <button type="button" class="btn-primary" onclick="completeRegistration()">အကောင့်ဖွင့်ပြီး ဝင်မည်</button>
+      <button type="button" class="btn-primary" id="t_btn_register" onclick="completeRegistration()">အကောင့်ဖွင့်ပြီး ဝင်မည်</button>
       <div id="authMsg" style="margin-top:10px; font-size:13px; font-weight:600; text-align:center;"></div>
     </div>
   </div>
@@ -372,125 +415,188 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" class="pill-btn active" id="btnCustomer" onclick="setMode('customer')">Customer View</button>
-          <button type="button" class="pill-btn" id="btnDriver" onclick="setMode('driver')">Driver View</button>
-          <button type="button" class="pill-btn" onclick="logout()">ထွက်မည်</button>
+          <div class="lang-row">
+            <button type="button" class="lang-btn active" id="appLangMy" onclick="setLang('my')">မြန်မာ</button>
+            <button type="button" class="lang-btn" id="appLangEn" onclick="setLang('en')">EN</button>
+          </div>
+          <button type="button" class="pill-btn" onclick="toggleDarkMode()">Dark</button>
+          <button type="button" class="pill-btn active" id="btnCustomer" onclick="setMode('customer')">Customer</button>
+          <button type="button" class="pill-btn" id="btnDriver" onclick="setMode('driver')">Driver</button>
+          <button type="button" class="pill-btn" id="btnAdmin" onclick="openAdminLogin()">Admin</button>
+          <button type="button" class="pill-btn non-admin-only" style="background:#dc2626; border-color:#dc2626;" onclick="triggerSos()">SOS</button>
+          <button type="button" class="pill-btn" id="t_btn_logout" onclick="logout()">Logout</button>
         </div>
       </div>
     </div>
 
     <div class="container">
-      <div>
+      <!-- NON-ADMIN LEFT COLUMN -->
+      <div class="non-admin-only">
         <div class="card">
-          <h3>ဝန်ဆောင်မှု သီးခြားရွေးချယ်ပါ</h3>
+          <h3 id="t_sec_service">ဝန်ဆောင်မှု ရွေးချယ်ပါ</h3>
           <div class="service-grid">
             {% for s in services %}
             <button type="button" class="svc-tile {% if loop.first %}active{% endif %}"
                     data-id="{{ s.id }}" data-category="{{ s.category }}"
-                    data-title="{{ s.title }}" data-label="{{ s.label }}"
+                    data-title="{{ s.title }}"
+                    data-my="{{ s.my_label }}" data-en="{{ s.en_label }}"
                     data-base="{{ s.base_fare }}" data-km="{{ s.per_km }}">
-              <div class="svc-icon">{{ s.icon }}</div>
+              <div class="svc-icon">{{ s.code }}</div>
               <strong>{{ s.name }}</strong>
-              <small>{{ s.desc }}</small>
+              <small class="svc-sub">{{ s.my_label }}</small>
             </button>
             {% endfor %}
           </div>
 
-          <label>အမည်</label>
+          <label id="t_lbl_name">အမည်</label>
           <input id="customer_name" />
 
-          <label>ဖုန်းနံပါတ်</label>
+          <label id="t_lbl_phone">ဖုန်းနံပါတ်</label>
           <input id="phone" />
 
           <div class="flow-panel" id="ridePanel">
-            <div class="flow-title">🚗 Ride သီးသန့်</div>
-            <label>စတင်ထွက်ခွာမည့်နေရာ (Pickup)</label>
+            <div class="flow-title" id="t_ride_panel">Ride / ခရီးစဉ်</div>
+            <label id="t_lbl_ride_pickup">စတင်ထွက်ခွာမည့်နေရာ (Pickup)</label>
             <input id="ride_pickup" />
-            <label>သွားမည့်နေရာ (Dropoff)</label>
+            <label id="t_lbl_ride_dropoff">သွားမည့်နေရာ (Dropoff)</label>
             <input id="ride_dropoff" />
-            <label>မှတ်ချက်</label>
+            <label id="t_lbl_ride_note">မှတ်ချက်</label>
             <input id="ride_note" />
           </div>
 
           <div class="flow-panel" id="deliveryPanel" style="display:none;">
-            <div class="flow-title" id="deliveryHeading">📦 Delivery သီးသန့်</div>
-            <label>ပစ္စည်းထွက်ခွာမည့်နေရာ (Pickup)</label>
+            <div class="flow-title" id="deliveryHeading">Delivery</div>
+            <label id="t_lbl_deliv_pickup">ပစ္စည်းထွက်ခွာမည့်နေရာ (Pickup)</label>
             <input id="deliv_pickup" />
-            <label>ပစ္စည်းပို့ဆောင်မည့်နေရာ (Dropoff)</label>
+            <label id="t_lbl_deliv_dropoff">ပစ္စည်းပို့ဆောင်မည့်နေရာ (Dropoff)</label>
             <input id="deliv_dropoff" />
-            <label>ပို့ဆောင်မည့် ပစ္စည်းအသေးစိတ်</label>
+            <label id="t_lbl_deliv_note">ပစ္စည်းအသေးစိတ်</label>
             <textarea id="deliv_note" rows="2"></textarea>
           </div>
 
           <div class="flow-panel">
-            <div class="flow-title">💳 ကိုယ်ပိုင် Payment / Bank ချိတ်ဆက်ရန် (စလစ်တင်စရာမလိုပါ)</div>
+            <div class="flow-title" id="t_pay_panel">ကိုယ်ပိုင် Payment / Bank (Auto)</div>
             <div class="wallet-grid">
               <div><label>KPay</label><input id="userKpay" onchange="saveUserPayments()" /></div>
               <div><label>WavePay</label><input id="userWavepay" onchange="saveUserPayments()" /></div>
               <div><label>AYA Pay / CB Pay</label><input id="userOtherPay" onchange="saveUserPayments()" /></div>
-              <div><label>Bank Account</label><input id="userBank" onchange="saveUserPayments()" /></div>
+              <div><label id="t_lbl_user_bank">ဘဏ်အကောင့်</label><input id="userBank" onchange="saveUserPayments()" /></div>
             </div>
-            <label>အသုံးပြုမည့် ငွေပေးချေမှုနည်းလမ်း (Auto)</label>
+            <label id="t_lbl_pay_method">ငွေပေးချေမှုနည်းလမ်း</label>
             <select id="payment" onchange="updatePaymentNote()">
               {% for ch in payment_channels %}
               <option value="{{ ch }}">{{ ch }}</option>
               {% endfor %}
             </select>
+            <label id="t_lbl_promo">Promo Code (SWIFT10 / GO500)</label>
+            <input id="promoCode" oninput="recalcFare()" />
             <div class="pay-info" id="payNote"></div>
           </div>
 
           <div class="fare-box">
             <div>
-              <div>အကွာအဝေး: <strong id="distText">3.50 km</strong></div>
-              <small style="color:var(--muted);">Map Marker နှစ်ခုကို ရွှေ့နိုင်ပါသည်</small>
+              <div><span id="t_dist_lbl">အကွာအဝေး</span>: <strong id="distText">3.50 km</strong></div>
+              <small id="t_map_hint" style="color:var(--muted);">Map Marker နှစ်ခုကို ရွှေ့နိုင်ပါသည်</small>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:11px; color:var(--muted);">ကျသင့်ငွေ (Auto)</div>
+              <div id="t_fare_lbl" style="font-size:11px; color:var(--muted);">ကျသင့်ငွေ (Auto)</div>
               <strong id="fareText">5,800 MMK</strong>
             </div>
           </div>
 
           <div class="driver-box driver-only">
-            <div class="row"><span>စုစုပေါင်း:</span><strong id="drvTotal">0 MMK</strong></div>
-            <div class="row cut"><span>Admin ကော်မရှင် ({{ commission_pct }}%):</span><span id="drvCut">- 0 MMK</span></div>
-            <div class="row net"><span>Driver ရမည့်ငွေ:</span><span id="drvNet">0 MMK</span></div>
+            <div class="row"><span id="t_drv_total_lbl">စုစုပေါင်း</span><strong id="drvTotal">0 MMK</strong></div>
+            <div class="row cut"><span id="t_drv_cut_lbl">Admin ({{ commission_pct }}%)</span><span id="drvCut">- 0 MMK</span></div>
+            <div class="row net"><span id="t_drv_net_lbl">Driver ရငွေ</span><span id="drvNet">0 MMK</span></div>
           </div>
 
-          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">အနီးအနား ကားခေါ်မည်</button>
+          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">ခရီးစဉ်တောင်းဆိုမည်</button>
           <div id="msg" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
 
           <div class="dispatch-box" id="dispatchBox" style="display:none;">
-            <div class="flow-title" id="dispatchTitle">Nearby Dispatch Queue</div>
+            <div class="flow-title" id="t_dispatch_title">အနီးအနား ကားများ (Nearby Dispatch)</div>
             <div id="dispatchBody"></div>
           </div>
         </div>
       </div>
 
-      <div>
+      <!-- NON-ADMIN RIGHT COLUMN -->
+      <div class="non-admin-only">
         <div class="card">
-          <h3>မြေပုံ (Leaflet + OpenStreetMap)</h3>
+          <h3 id="t_sec_map">မြေပုံ</h3>
           <div id="map"></div>
         </div>
 
         <div class="card">
-          <h3>လတ်တလော အော်ဒါများ</h3>
+          <h3 id="t_sec_orders">အော်ဒါများ</h3>
           <div id="ordersBox">
             {% for o in orders %}
-            <div class="order-item">
-              <strong>{{ o.id }}</strong> · <span class="badge {% if o.status == 'Accepted' %}badge-ok{% endif %}">{{ o.status }}</span><br/>
+            <div class="order-item" id="order-{{ o.id }}">
+              <strong>{{ o.id }}</strong> · <span class="badge {% if o.status in ['Accepted', 'Arrived', 'On the Way', 'Completed'] %}badge-ok{% endif %}">{{ o.status }}</span><br/>
               {{ o.service }} — {{ o.customer_name }}<br/>
-              <span class="customer-only">ကျသင့်ငွေ: <strong>{{ o.fare_mmk }} MMK</strong></span>
-              <div class="driver-only" style="margin-top:4px; background:#f0f9ff; padding:6px 8px; border-radius:6px; border:1px solid #d0e8fc;">
-                စုစုပေါင်း: <strong>{{ o.fare_mmk }} MMK</strong> |
-                <span style="color:#c0392b;">Admin ({{ commission_pct }}%): -{{ o.commission_mmk }} MMK</span><br/>
-                <span style="color:#008c3e; font-weight:700;">Driver ရငွေ: {{ o.driver_payout_mmk }} MMK</span>
+              <span class="customer-only"><strong>{{ o.fare_mmk }} MMK</strong></span>
+              <div class="driver-only" style="margin-top:4px; background:var(--panel); padding:6px 8px; border-radius:6px; border:1px solid var(--border);">
+                <strong>{{ o.fare_mmk }} MMK</strong> |
+                <span style="color:#ef4444;">Admin ({{ commission_pct }}%): -{{ o.commission_mmk }} MMK</span> |
+                <span style="color:#008c3e; font-weight:700;">Net: {{ o.driver_payout_mmk }} MMK</span>
               </div>
               <small style="color:var(--muted);">{{ o.pickup }} ➡️ {{ o.dropoff }} · {{ o.payment_summary }}</small>
+              <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-sm btn-accept" onclick="setOrderStatus('{{ o.id }}', 'Arrived')">Arrived</button>
+                <button type="button" class="btn-sm btn-accept" onclick="setOrderStatus('{{ o.id }}', 'On the Way')">On the Way</button>
+                <button type="button" class="btn-sm btn-accept" onclick="setOrderStatus('{{ o.id }}', 'Completed')">Completed</button>
+                <button type="button" class="btn-sm btn-next" onclick="setOrderStatus('{{ o.id }}', 'Cancelled')">Cancel</button>
+              </div>
             </div>
             {% else %}
-            <div style="color:var(--muted); font-size:13px;">အော်ဒါ မရှိသေးပါ။</div>
+            <div id="t_no_orders" style="color:var(--muted); font-size:13px;">အော်ဒါ မရှိသေးပါ။</div>
             {% endfor %}
           </div>
+        </div>
+      </div>
+
+      <!-- ADMIN ONLY VIEW (Only visible when Admin mode is active) -->
+      <div class="admin-only">
+        <div class="card">
+          <h3>Admin Dashboard (Admin Only)</h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <small>Total Orders</small>
+              <strong>{{ orders | length }}</strong>
+            </div>
+            <div class="stat-box">
+              <small>Admin Commission ({{ commission_pct }}%)</small>
+              <strong>{{ total_commission }} MMK</strong>
+            </div>
+            <div class="stat-box">
+              <small>Total Driver Payout</small>
+              <strong>{{ total_driver_payout }} MMK</strong>
+            </div>
+          </div>
+
+          <h4>All Orders</h4>
+          {% for o in orders %}
+          <div class="order-item" id="adm-order-{{ o.id }}">
+            <strong>{{ o.id }}</strong> · <span class="badge {% if o.status in ['Accepted', 'Arrived', 'On the Way', 'Completed'] %}badge-ok{% endif %}">{{ o.status }}</span><br/>
+            {{ o.service }} — {{ o.customer_name }} ({{ o.phone }})<br/>
+            Fare: <strong>{{ o.fare_mmk }} MMK</strong> |
+            Admin ({{ commission_pct }}%): <strong>{{ o.commission_mmk }} MMK</strong> |
+            Driver Net: <strong>{{ o.driver_payout_mmk }} MMK</strong><br/>
+            <small style="color:var(--muted);">{{ o.pickup }} ➡️ {{ o.dropoff }} · {{ o.payment_summary }}</small>
+          </div>
+          {% else %}
+          <div style="color:var(--muted); font-size:13px;">No orders.</div>
+          {% endfor %}
+
+          <h4 style="margin-top:16px;">Registered Accounts ({{ users | length }})</h4>
+          {% for u in users %}
+          <div class="order-item">
+            <strong>{{ u.name }}</strong> · <span class="badge">{{ u.role }}</span><br/>
+            Phone: {{ u.phone }} · NRC: {{ u.nrc }} · Address: {{ u.address }}
+          </div>
+          {% else %}
+          <div style="color:var(--muted); font-size:13px;">No registered accounts yet.</div>
+          {% endfor %}
         </div>
       </div>
     </div>
@@ -500,19 +606,105 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <script>
     const COMM_RATE = Number("{{ commission_pct }}") / 100;
     const COMM_PCT = Math.round(COMM_RATE * 100);
-    const DRIVERS_POOL = {{ drivers_json | tojson }};
+    const SERVER_ADMIN_PIN = "{{ admin_pin }}";
 
+    const I18N = {
+      my: {
+        auth_sub: "အကောင့်ဖွင့်ရန် အမျိုးအစား (Customer / Driver) ရွေးချယ်ပြီး Form ဖြည့်ပါ။",
+        phone_auth: "ဖုန်းနံပါတ်",
+        send_otp: "OTP Code ပို့မည်",
+        otp_code: "OTP Code (6 digits)",
+        verify_otp: "OTP အတည်ပြုမည်",
+        email_auth: "Gmail လိပ်စာ",
+        gmail_phone: "ဖုန်းနံပါတ်",
+        reg_name: "အမည်",
+        reg_nrc: "မှတ်ပုံတင် (NRC / ID Card)",
+        reg_addr: "နေရပ်လိပ်စာ",
+        reg_photo: "ပုံ",
+        drv_pay_title: "Driver Payment / Bank ချိတ်ဆက်ရန်",
+        drv_bank: "ဘဏ်အကောင့် (KBZ / AYA / CB)",
+        register: "အကောင့်ဖွင့်ပြီး ဝင်မည်",
+        logout: "ထွက်မည်",
+        sec_service: "ဝန်ဆောင်မှု ရွေးချယ်ပါ",
+        lbl_name: "အမည်",
+        lbl_phone: "ဖုန်းနံပါတ်",
+        ride_panel: "Ride / ခရီးစဉ်",
+        ride_pickup: "စတင်ထွက်ခွာမည့်နေရာ (Pickup)",
+        ride_dropoff: "သွားမည့်နေရာ (Dropoff)",
+        ride_note: "မှတ်ချက်",
+        deliv_pickup: "ပစ္စည်းထွက်ခွာမည့်နေရာ (Pickup)",
+        deliv_dropoff: "ပစ္စည်းပို့ဆောင်မည့်နေရာ (Dropoff)",
+        deliv_note: "ပစ္စည်းအသေးစိတ်",
+        pay_panel: "ကိုယ်ပိုင် Payment / Bank (Auto)",
+        user_bank: "ဘဏ်အကောင့်",
+        pay_method: "ငွေပေးချေမှုနည်းလမ်း",
+        promo_lbl: "Promo Code (SWIFT10 / GO500)",
+        dist_lbl: "အကွာအဝေး",
+        map_hint: "Map Marker နှစ်ခုကို ရွှေ့နိုင်ပါသည်",
+        fare_lbl: "ကျသင့်ငွေ (Auto)",
+        drv_total_lbl: "စုစုပေါင်း",
+        drv_cut_lbl: `Admin (${COMM_PCT}%)`,
+        drv_net_lbl: "Driver ရငွေ",
+        dispatch_title: "အနီးအနား ကားများ (Nearby Dispatch)",
+        sec_map: "မြေပုံ",
+        sec_orders: "အော်ဒါများ",
+        no_orders: "အော်ဒါ မရှိသေးပါ။"
+      },
+      en: {
+        auth_sub: "Select Customer or Driver account and fill in your registration form.",
+        phone_auth: "Phone Number",
+        send_otp: "Send OTP Code",
+        otp_code: "OTP Code (6 digits)",
+        verify_otp: "Verify OTP",
+        email_auth: "Gmail Address",
+        gmail_phone: "Phone Number",
+        reg_name: "Full Name",
+        reg_nrc: "NRC / ID Card Number",
+        reg_addr: "Address",
+        reg_photo: "Photo",
+        drv_pay_title: "Driver Payment / Bank Accounts",
+        drv_bank: "Bank Account (KBZ / AYA / CB)",
+        register: "Create Account & Enter",
+        logout: "Logout",
+        sec_service: "Select Service",
+        lbl_name: "Name",
+        lbl_phone: "Phone",
+        ride_panel: "Ride",
+        ride_pickup: "Pickup Location",
+        ride_dropoff: "Dropoff Location",
+        ride_note: "Note",
+        deliv_pickup: "Pickup Location",
+        deliv_dropoff: "Dropoff Location",
+        deliv_note: "Item Details",
+        pay_panel: "Payment / Bank (Auto)",
+        user_bank: "Bank Account",
+        pay_method: "Payment Method",
+        promo_lbl: "Promo Code (SWIFT10 / GO500)",
+        dist_lbl: "Distance",
+        map_hint: "Drag both markers on the map to adjust distance",
+        fare_lbl: "Fare (Auto)",
+        drv_total_lbl: "Total",
+        drv_cut_lbl: `Admin (${COMM_PCT}%)`,
+        drv_net_lbl: "Driver Net",
+        dispatch_title: "Nearby Dispatch",
+        sec_map: "Map",
+        sec_orders: "Orders",
+        no_orders: "No orders yet."
+      }
+    };
+
+    let currentLang = localStorage.getItem("swiftgo_lang") || "my";
     let regRole = "customer";
     let authMethod = "phone";
     let otpVerified = false;
     let photoBase64 = "";
-    let currentOrderId = null;
 
     let selectedService = {
       id: "{{ services[0].id }}",
       category: "{{ services[0].category }}",
       title: "{{ services[0].title }}",
-      label: "{{ services[0].label }}",
+      myLabel: "{{ services[0].my_label }}",
+      enLabel: "{{ services[0].en_label }}",
       base: Number("{{ services[0].base_fare }}"),
       perKm: Number("{{ services[0].per_km }}")
     };
@@ -520,6 +712,54 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     let currentFare = 0;
     let map, pickupMarker, dropoffMarker, routeLine;
     let mapInitialized = false;
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem("swiftgo_dark", document.body.classList.contains("dark-mode") ? "1" : "0");
+    }
+
+    if (localStorage.getItem("swiftgo_dark") === "1") {
+      document.body.classList.add("dark-mode");
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("swiftgo_lang", lang);
+      document.getElementById("authLangMy").classList.toggle("active", lang === "my");
+      document.getElementById("authLangEn").classList.toggle("active", lang === "en");
+      document.getElementById("appLangMy").classList.toggle("active", lang === "my");
+      document.getElementById("appLangEn").classList.toggle("active", lang === "en");
+
+      const t = I18N[lang];
+      const mapIds = {
+        t_auth_sub: "auth_sub", t_lbl_phone_auth: "phone_auth", t_btn_send_otp: "send_otp",
+        t_lbl_otp_code: "otp_code", t_btn_verify_otp: "verify_otp", t_lbl_email_auth: "email_auth",
+        t_lbl_gmail_phone: "gmail_phone", t_lbl_reg_name: "reg_name", t_lbl_reg_nrc: "reg_nrc",
+        t_lbl_reg_addr: "reg_addr", t_lbl_reg_photo: "reg_photo", t_drv_pay_title: "drv_pay_title",
+        t_lbl_drv_bank: "drv_bank", t_btn_register: "register", t_btn_logout: "logout",
+        t_sec_service: "sec_service", t_lbl_name: "lbl_name", t_lbl_phone: "lbl_phone",
+        t_ride_panel: "ride_panel", t_lbl_ride_pickup: "ride_pickup", t_lbl_ride_dropoff: "ride_dropoff",
+        t_lbl_ride_note: "ride_note", t_lbl_deliv_pickup: "deliv_pickup", t_lbl_deliv_dropoff: "deliv_dropoff",
+        t_lbl_deliv_note: "deliv_note", t_pay_panel: "pay_panel", t_lbl_user_bank: "user_bank",
+        t_lbl_pay_method: "pay_method", t_lbl_promo: "promo_lbl", t_dist_lbl: "dist_lbl",
+        t_map_hint: "map_hint", t_fare_lbl: "fare_lbl", t_drv_total_lbl: "drv_total_lbl",
+        t_drv_cut_lbl: "drv_cut_lbl", t_drv_net_lbl: "drv_net_lbl", t_dispatch_title: "dispatch_title",
+        t_sec_map: "sec_map", t_sec_orders: "sec_orders"
+      };
+      for (const [elId, key] of Object.entries(mapIds)) {
+        const el = document.getElementById(elId);
+        if (el && t[key]) el.textContent = t[key];
+      }
+      const noOrd = document.getElementById("t_no_orders");
+      if (noOrd) noOrd.textContent = t.no_orders;
+
+      document.querySelectorAll(".svc-tile").forEach(btn => {
+        const sub = btn.querySelector(".svc-sub");
+        if (sub) sub.textContent = lang === "en" ? btn.dataset.en : btn.dataset.my;
+      });
+      syncServicePanel();
+      updatePaymentNote();
+    }
 
     function setRegRole(role) {
       regRole = role;
@@ -539,7 +779,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     function showAuthMsg(text, isErr) {
       const el = document.getElementById("authMsg");
-      el.style.color = isErr ? "#c0392b" : "#008c3e";
+      el.style.color = isErr ? "#ef4444" : "#008c3e";
       el.textContent = text;
     }
 
@@ -558,7 +798,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     async function requestOtp() {
       const phone = document.getElementById("authPhone").value.trim();
-      if (!phone) return showAuthMsg("ဖုန်းနံပါတ် ထည့်ပေးပါ။", true);
+      if (!phone) return showAuthMsg(currentLang === "en" ? "Enter phone number." : "ဖုန်းနံပါတ် ထည့်ပေးပါ။", true);
       const res = await fetch("/api/auth/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -570,7 +810,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       banner.style.display = "block";
       banner.textContent = `OTP Code: ${data.demo_otp}`;
       document.getElementById("otpVerifyArea").style.display = "block";
-      showAuthMsg("OTP ပို့ပြီးပါပြီ။", false);
+      showAuthMsg(currentLang === "en" ? "OTP sent." : "OTP ပို့ပြီးပါပြီ။", false);
     }
 
     async function verifyOtpCode() {
@@ -584,7 +824,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const data = await res.json();
       if (!data.ok) return showAuthMsg(data.error, true);
       otpVerified = true;
-      showAuthMsg("OTP အတည်ပြုပြီးပါပြီ။", false);
+      showAuthMsg(currentLang === "en" ? "OTP verified." : "OTP အတည်ပြုပြီးပါပြီ။", false);
     }
 
     async function completeRegistration() {
@@ -597,10 +837,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const email = authMethod === "gmail" ? document.getElementById("authEmail").value.trim() : "";
 
       if (authMethod === "phone" && !otpVerified) {
-        return showAuthMsg("ဖုန်း OTP အရင်အတည်ပြုပေးပါ။", true);
+        return showAuthMsg(currentLang === "en" ? "Verify phone OTP first." : "ဖုန်း OTP အရင်အတည်ပြုပေးပါ။", true);
       }
       if (!name || !phone || !nrc || !address) {
-        return showAuthMsg("အမည်၊ ဖုန်း၊ မှတ်ပုံတင်နှင့် နေရပ်လိပ်စာ ပြည့်စုံစွာ ဖြည့်ပေးပါ။", true);
+        return showAuthMsg(currentLang === "en" ? "Complete all required fields." : "အချက်အလက် ပြည့်စုံစွာ ဖြည့်ပေးပါ။", true);
       }
 
       const payments = {
@@ -649,7 +889,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       } else {
         setTimeout(() => map.invalidateSize(), 150);
       }
-      syncServicePanel();
+      setLang(currentLang);
       recalcFare();
     }
 
@@ -675,22 +915,52 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
     function logout() {
       localStorage.removeItem("swiftgo_user");
+      document.body.classList.remove("admin-mode");
       document.getElementById("mainApp").style.display = "none";
       document.getElementById("authGate").style.display = "flex";
     }
 
+    function openAdminLogin() {
+      const pin = prompt("Admin PIN:");
+      if (pin === null) return;
+      if (pin.trim() !== SERVER_ADMIN_PIN) {
+        alert("Invalid Admin PIN");
+        return;
+      }
+      setMode("admin");
+    }
+
     function setMode(mode) {
+      const isAdmin = mode === "admin";
+      document.body.classList.toggle("admin-mode", isAdmin);
       document.body.classList.toggle("driver-mode", mode === "driver");
+
+      document.getElementById("btnAdmin").classList.toggle("active", isAdmin);
       document.getElementById("btnDriver").classList.toggle("active", mode === "driver");
-      document.getElementById("btnCustomer").classList.toggle("active", mode !== "driver");
+      document.getElementById("btnCustomer").classList.toggle("active", mode === "customer");
+
+      if (isAdmin) {
+        document.getElementById("userLabel").textContent = "ADMIN PANEL (ADMIN ONLY)";
+      } else {
+        const raw = localStorage.getItem("swiftgo_user");
+        if (raw) {
+          const user = JSON.parse(raw);
+          document.getElementById("userLabel").textContent =
+            `${user.name} · ${(user.role || "customer").toUpperCase()} · NRC: ${user.nrc || "-"}`;
+        }
+        if (map) setTimeout(() => map.invalidateSize(), 120);
+      }
     }
 
     function syncServicePanel() {
       const isRide = selectedService.category === "ride";
+      const lbl = currentLang === "en" ? selectedService.enLabel : selectedService.myLabel;
       document.getElementById("ridePanel").style.display = isRide ? "block" : "none";
       document.getElementById("deliveryPanel").style.display = isRide ? "none" : "block";
-      document.getElementById("deliveryHeading").textContent = `${selectedService.title} — ${selectedService.label}`;
-      document.getElementById("submitBtn").textContent = isRide ? "အနီးအနား ကားခေါ်မည်" : "အနီးအနား ပို့ဆောင်မည်";
+      document.getElementById("deliveryHeading").textContent = `${selectedService.title} — ${lbl}`;
+      document.getElementById("submitBtn").textContent = currentLang === "en"
+        ? (isRide ? "Request Ride" : "Request Delivery")
+        : (isRide ? "ခရီးစဉ်တောင်းဆိုမည်" : "ပစ္စည်းပို့အော်ဒါတင်မည်");
     }
 
     function updatePaymentNote() {
@@ -700,8 +970,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const acc = (user.payments && user.payments[ch]) ? user.payments[ch] : "";
       const fareStr = currentFare.toLocaleString() + " MMK";
       document.getElementById("payNote").innerHTML =
-        `<strong>${ch}</strong> · Auto ကျသင့်ငွေ: <strong>${fareStr}</strong>` +
-        (acc ? ` · ချိတ်ထားသော အကောင့်: <strong>${acc}</strong>` : "");
+        `<strong>${ch}</strong> · <strong>${fareStr}</strong>` +
+        (acc ? ` · <strong>${acc}</strong>` : "");
     }
 
     document.querySelectorAll(".svc-tile").forEach(btn => {
@@ -712,7 +982,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           id: btn.dataset.id,
           category: btn.dataset.category,
           title: btn.dataset.title,
-          label: btn.dataset.label,
+          myLabel: btn.dataset.my,
+          enLabel: btn.dataset.en,
           base: Number(btn.dataset.base),
           perKm: Number(btn.dataset.km)
         };
@@ -745,13 +1016,21 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       dropoffMarker.on("drag", recalcFare);
     }
 
+    function applyPromo(rawFare) {
+      const code = (document.getElementById("promoCode").value || "").trim().toUpperCase();
+      if (code === "SWIFT10") return Math.max(1000, Math.round(rawFare * 0.90));
+      if (code === "GO500") return Math.max(1000, rawFare - 500);
+      return rawFare;
+    }
+
     function recalcFare() {
       if (!pickupMarker || !dropoffMarker) return;
       const p = pickupMarker.getLatLng();
       const d = dropoffMarker.getLatLng();
       routeLine.setLatLngs([p, d]);
       currentKm = Math.max(1.0, Number((haversineKm(p, d) * 1.25).toFixed(2)));
-      currentFare = Math.round(selectedService.base + (currentKm * selectedService.perKm));
+      const rawFare = Math.round(selectedService.base + (currentKm * selectedService.perKm));
+      currentFare = applyPromo(rawFare);
       const comm = Math.round(currentFare * COMM_RATE);
       const driverPay = currentFare - comm;
       document.getElementById("distText").textContent = currentKm.toFixed(2) + " km";
@@ -771,20 +1050,20 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const currentDrv = list[idx];
 
       if (order.status === "Accepted") {
-        body.innerHTML = `<div>Accepted by: <strong>${order.assigned_driver}</strong></div>`;
+        body.innerHTML = `<div>Accepted: <strong>${order.assigned_driver}</strong></div>`;
         return;
       }
       if (!currentDrv) {
-        body.innerHTML = `<div>အနီးအနား ကားများ အားလုံး ကျော်သွားပါပြီ။ ပြန်ခေါ်နိုင်ပါသည်။</div>`;
+        body.innerHTML = `<div>${currentLang === "en" ? "No more nearby drivers." : "အနီးအနား ကားများ ကုန်သွားပါပြီ။"}</div>`;
         return;
       }
       body.innerHTML = `
         <div style="margin-bottom:8px;">
-          Offer (${idx + 1}/${list.length}): <strong>${currentDrv.name}</strong> (${currentDrv.dist_km} km) · ${currentDrv.payment_acc}
+          (${idx + 1}/${list.length}) <strong>${currentDrv.name}</strong> (${currentDrv.dist_km} km) · ${currentDrv.payment_acc}
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-sm btn-accept" onclick="dispatchAction('${order.id}', 'accept')">Accept</button>
-          <button type="button" class="btn-sm btn-next" onclick="dispatchAction('${order.id}', 'next')">Next Driver</button>
+          <button type="button" class="btn-sm btn-next" onclick="dispatchAction('${order.id}', 'next')">Next</button>
         </div>
       `;
     }
@@ -796,7 +1075,41 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         body: JSON.stringify({ order_id: orderId, action })
       });
       const data = await res.json();
-      if (data.ok) renderDispatch(data.order);
+      if (data.ok) {
+        renderDispatch(data.order);
+        if (data.order.status === "Accepted") setOrderStatus(orderId, "Accepted", false);
+      }
+    }
+
+    async function setOrderStatus(orderId, status, callApi = true) {
+      if (callApi) {
+        await fetch("/api/order/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_id: orderId, status })
+        });
+      }
+      const el = document.getElementById("order-" + orderId);
+      if (el) {
+        const badge = el.querySelector(".badge");
+        if (badge) {
+          badge.textContent = status;
+          badge.classList.toggle("badge-ok", ["Accepted", "Arrived", "On the Way", "Completed"].includes(status));
+        }
+      }
+    }
+
+    async function triggerSos() {
+      const pLat = pickupMarker ? pickupMarker.getLatLng().lat : 16.825;
+      const pLng = pickupMarker ? pickupMarker.getLatLng().lng : 96.165;
+      const raw = localStorage.getItem("swiftgo_user");
+      const user = raw ? JSON.parse(raw) : {};
+      await fetch("/api/sos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: user.name || "User", phone: user.phone || "", lat: pLat, lng: pLng })
+      });
+      alert(currentLang === "en" ? "SOS alert sent." : "SOS အရေးပေါ်သတိပေးချက် ပို့ပြီးပါပြီ။");
     }
 
     async function submitOrder() {
@@ -822,6 +1135,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           pickup, dropoff, item_note,
           payment_channel: ch,
           user_payments: user.payments || {},
+          promo_code: document.getElementById("promoCode").value,
           distance_km: currentKm,
           pickup_lat: pLat,
           pickup_lng: pLng
@@ -829,11 +1143,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       });
       const data = await res.json();
       if (!data.ok) {
-        msgEl.style.color = "#c0392b";
+        msgEl.style.color = "#ef4444";
         msgEl.textContent = data.error;
         return;
       }
-      currentOrderId = data.order.id;
       msgEl.style.color = "#008c3e";
       msgEl.textContent = `${data.order.id} · ${data.order.payment_summary} — ${data.order.fare_mmk.toLocaleString()} MMK`;
       renderDispatch(data.order);
@@ -841,20 +1154,28 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const box = document.getElementById("ordersBox");
       const div = document.createElement("div");
       div.className = "order-item";
+      div.id = "order-" + data.order.id;
       div.innerHTML = `
         <strong>${data.order.id}</strong> · <span class="badge">${data.order.status}</span><br/>
         ${data.order.service} — ${data.order.customer_name}<br/>
-        <span class="customer-only">ကျသင့်ငွေ: <strong>${data.order.fare_mmk.toLocaleString()} MMK</strong></span>
-        <div class="driver-only" style="margin-top:4px; background:#f0f9ff; padding:6px 8px; border-radius:6px; border:1px solid #d0e8fc;">
-          စုစုပေါင်း: <strong>${data.order.fare_mmk.toLocaleString()} MMK</strong> |
-          <span style="color:#c0392b;">Admin (${COMM_PCT}%): -${data.order.commission_mmk.toLocaleString()} MMK</span><br/>
-          <span style="color:#008c3e; font-weight:700;">Driver ရငွေ: ${data.order.driver_payout_mmk.toLocaleString()} MMK</span>
+        <span class="customer-only"><strong>${data.order.fare_mmk.toLocaleString()} MMK</strong></span>
+        <div class="driver-only" style="margin-top:4px; background:var(--panel); padding:6px 8px; border-radius:6px; border:1px solid var(--border);">
+          <strong>${data.order.fare_mmk.toLocaleString()} MMK</strong> |
+          <span style="color:#ef4444;">Admin (${COMM_PCT}%): -${data.order.commission_mmk.toLocaleString()} MMK</span> |
+          <span style="color:#008c3e; font-weight:700;">Net: ${data.order.driver_payout_mmk.toLocaleString()} MMK</span>
         </div>
         <small style="color:var(--muted);">${data.order.pickup} ➡️ ${data.order.dropoff} · ${data.order.payment_summary}</small>
+        <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-sm btn-accept" onclick="setOrderStatus('${data.order.id}', 'Arrived')">Arrived</button>
+          <button type="button" class="btn-sm btn-accept" onclick="setOrderStatus('${data.order.id}', 'On the Way')">On the Way</button>
+          <button type="button" class="btn-sm btn-accept" onclick="setOrderStatus('${data.order.id}', 'Completed')">Completed</button>
+          <button type="button" class="btn-sm btn-next" onclick="setOrderStatus('${data.order.id}', 'Cancelled')">Cancel</button>
+        </div>
       `;
       box.prepend(div);
     }
 
+    setLang(currentLang);
     const savedUser = localStorage.getItem("swiftgo_user");
     if (savedUser) {
       try {
@@ -928,17 +1249,32 @@ def send_telegram_alert(text):
         pass
 
 
+def calc_final_fare(base_fare, per_km, distance_km, promo_code):
+    raw_fare = int(round(base_fare + (distance_km * per_km)))
+    code = (promo_code or "").strip().upper()
+    if code == "SWIFT10":
+        return max(1000, int(round(raw_fare * 0.90)))
+    if code == "GO500":
+        return max(1000, raw_fare - 500)
+    return raw_fare
+
+
 @app.route("/")
 def index():
     orders = load_json(ORDERS_FILE)
     users = load_json(USERS_FILE)
-    custom_drivers = [u for u in users if u.get("role") == "driver"]
+    ordered_list = list(reversed(orders))
+    total_commission = sum(int(o.get("commission_mmk") or 0) for o in orders)
+    total_driver_payout = sum(int(o.get("driver_payout_mmk") or 0) for o in orders)
     return render_template_string(
         PAGE_TEMPLATE,
         services=SERVICES,
         payment_channels=PAYMENT_CHANNELS,
-        drivers_json=DEFAULT_DRIVERS + custom_drivers,
-        orders=list(reversed(orders[-10:])),
+        orders=ordered_list[:20],
+        users=list(reversed(users))[:20],
+        total_commission=f"{total_commission:,}",
+        total_driver_payout=f"{total_driver_payout:,}",
+        admin_pin=ADMIN_PIN,
         commission_pct=int(COMMISSION_RATE * 100),
     )
 
@@ -948,7 +1284,7 @@ def send_otp():
     data = request.get_json(force=True) or {}
     phone = (data.get("phone") or "").strip()
     if len(phone) < 7:
-        return jsonify({"ok": False, "error": "ဖုန်းနံပါတ် ထည့်ပေးပါ။"}), 400
+        return jsonify({"ok": False, "error": "Invalid phone number."}), 400
     otp = str(random.randint(100000, 999999))
     OTP_STORE[phone] = otp
     return jsonify({"ok": True, "demo_otp": otp})
@@ -960,7 +1296,7 @@ def check_otp():
     phone = (data.get("phone") or "").strip()
     otp = (data.get("otp") or "").strip()
     if OTP_STORE.get(phone) != otp:
-        return jsonify({"ok": False, "error": "OTP မမှန်ပါ။"}), 400
+        return jsonify({"ok": False, "error": "Invalid OTP."}), 400
     OTP_STORE.pop(phone, None)
     return jsonify({"ok": True})
 
@@ -978,7 +1314,7 @@ def register_account():
     payments = data.get("payments") or {}
 
     if not name or not phone or not nrc or not address:
-        return jsonify({"ok": False, "error": "အချက်အလက် ပြည့်စုံစွာ ဖြည့်ပေးပါ။"}), 400
+        return jsonify({"ok": False, "error": "Incomplete form fields."}), 400
 
     users = load_json(USERS_FILE)
     user = {
@@ -1011,14 +1347,15 @@ def create_order():
     item_note = (data.get("item_note") or "").strip()
     channel = (data.get("payment_channel") or "KPay").strip()
     user_payments = data.get("user_payments") or {}
+    promo_code = (data.get("promo_code") or "").strip()
     distance_km = float(data.get("distance_km") or 2.5)
     p_lat = float(data.get("pickup_lat") or 16.844)
     p_lng = float(data.get("pickup_lng") or 96.182)
 
     if not customer_name or not phone:
-        return jsonify({"ok": False, "error": "အမည်နှင့် ဖုန်းနံပါတ် ထည့်ပေးပါ။"}), 400
+        return jsonify({"ok": False, "error": "Name and phone are required."}), 400
 
-    fare = int(round(service["base_fare"] + (distance_km * service["per_km"])))
+    fare = calc_final_fare(service["base_fare"], service["per_km"], distance_km, promo_code)
     commission_mmk = int(round(fare * COMMISSION_RATE))
     driver_payout_mmk = fare - commission_mmk
     nearby = build_nearby_drivers(p_lat, p_lng, channel)
@@ -1037,6 +1374,7 @@ def create_order():
         "pickup": pickup,
         "dropoff": dropoff,
         "item_note": item_note,
+        "promo_code": promo_code.upper(),
         "distance_km": round(distance_km, 2),
         "fare_mmk": fare,
         "commission_mmk": commission_mmk,
@@ -1054,14 +1392,15 @@ def create_order():
 
     tg_msg = (
         f"🆕 SwiftGo ({order['id']})\n"
-        f"ဝန်ဆောင်မှု: {order['service']} ({order['distance_km']} km)\n"
-        f"အမည်: {order['customer_name']} ({order['phone']})\n"
-        f"လမ်းကြောင်း: {order['pickup']} ➡️ {order['dropoff']}\n"
-        f"မှတ်ချက်: {order['item_note'] or '-'}\n"
-        f"ငွေရှင်းပုံ: {order['payment_summary']}\n"
-        f"ကျသင့်ငွေ: {order['fare_mmk']:,} MMK\n"
-        f"ကော်မရှင် ({int(COMMISSION_RATE * 100)}%): {order['commission_mmk']:,} MMK\n"
-        f"Driver ရငွေ: {order['driver_payout_mmk']:,} MMK"
+        f"Service: {order['service']} ({order['distance_km']} km)\n"
+        f"Customer: {order['customer_name']} ({order['phone']})\n"
+        f"Route: {order['pickup']} ➡️ {order['dropoff']}\n"
+        f"Note: {order['item_note'] or '-'}\n"
+        f"Promo: {order['promo_code'] or '-'}\n"
+        f"Payment: {order['payment_summary']}\n"
+        f"Fare: {order['fare_mmk']:,} MMK\n"
+        f"Commission ({int(COMMISSION_RATE * 100)}%): {order['commission_mmk']:,} MMK\n"
+        f"Driver Net: {order['driver_payout_mmk']:,} MMK"
     )
     send_telegram_alert(tg_msg)
     return jsonify({"ok": True, "order": order})
@@ -1088,6 +1427,32 @@ def dispatch_order():
 
     save_json(ORDERS_FILE, orders)
     return jsonify({"ok": True, "order": target})
+
+
+@app.route("/api/order/status", methods=["POST"])
+def update_order_status():
+    data = request.get_json(force=True) or {}
+    order_id = data.get("order_id")
+    status = (data.get("status") or "").strip()
+    orders = load_json(ORDERS_FILE)
+    target = next((o for o in orders if o.get("id") == order_id), None)
+    if not target:
+        return jsonify({"ok": False, "error": "Order not found"}), 404
+    target["status"] = status
+    save_json(ORDERS_FILE, orders)
+    send_telegram_alert(f"ℹ️ SwiftGo ({order_id}) Status -> {status}")
+    return jsonify({"ok": True, "order": target})
+
+
+@app.route("/api/sos", methods=["POST"])
+def sos_alert():
+    data = request.get_json(force=True) or {}
+    name = data.get("name") or "User"
+    phone = data.get("phone") or ""
+    lat = data.get("lat")
+    lng = data.get("lng")
+    send_telegram_alert(f"🚨 SOS ALERT from {name} ({phone})\nLocation: {lat}, {lng}")
+    return jsonify({"ok": True})
 
 
 @app.route("/health")
