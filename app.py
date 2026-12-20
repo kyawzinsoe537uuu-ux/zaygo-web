@@ -26,15 +26,16 @@ SERVICES = [
         "category": "taxi",
         "base_fare": 3000,
         "per_km": 800,
-        "badge_bg": "#f3f6f4",
+        "badge_bg": "linear-gradient(135deg, #22c55e, #059669)",
         "show_label": False,
-        "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10.5 7.5H17.5L16.8 5.5H11.2L10.5 7.5Z" fill="#eab308"/>
-          <path d="M5.5 17.5L7.4 10.5C7.7 9.4 8.7 8.7 9.8 8.7H18.2C19.3 8.7 20.3 9.4 20.6 10.5L22.5 17.5V20.5H19.8V18.8H8.2V20.5H5.5V17.5Z" stroke="#007a36" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
-          <path d="M8.5 11.4H19.5L20.4 14.5H7.6L8.5 11.4Z" stroke="#007a36" stroke-width="1.5" stroke-linejoin="round"/>
-          <circle cx="8.8" cy="16.6" r="1.3" fill="#eab308"/>
-          <circle cx="19.2" cy="16.6" r="1.3" fill="#eab308"/>
-          <line x1="11.5" y1="16.6" x2="16.5" y2="16.6" stroke="#007a36" stroke-width="1.6" stroke-linecap="round"/>
+        "svg": """<svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12.5" y="6.5" width="11" height="4.2" rx="1.8" fill="#111827"/>
+          <path d="M13.8 8.6H22.2" stroke="#facc15" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M6.5 21.5L8.9 13.2C9.4 11.6 10.8 10.5 12.5 10.5H23.5C25.2 10.5 26.6 11.6 27.1 13.2L29.5 21.5V26.5H25.8V24.2H10.2V26.5H6.5V21.5Z" fill="#facc15"/>
+          <path d="M10.4 14H25.6L26.8 18.2H9.2L10.4 14Z" fill="#1e293b"/>
+          <rect x="9.5" y="20.2" width="4.2" height="2.2" rx="1.1" fill="#ffffff"/>
+          <rect x="22.3" y="20.2" width="4.2" height="2.2" rx="1.1" fill="#ffffff"/>
+          <rect x="15.2" y="20.6" width="5.6" height="1.5" rx="0.75" fill="#111827"/>
         </svg>""",
     },
     {
@@ -44,16 +45,14 @@ SERVICES = [
         "category": "delivery",
         "base_fare": 2500,
         "per_km": 600,
-        "badge_bg": "#f3f6f4",
+        "badge_bg": "linear-gradient(135deg, #fb923c, #ef4444)",
         "show_label": True,
-        "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="14" cy="7.2" r="1.5" fill="#ea580c"/>
-          <line x1="14" y1="8.7" x2="14" y2="10.5" stroke="#ea580c" stroke-width="1.7" stroke-linecap="round"/>
-          <path d="M6.5 18.5C6.5 14.2 9.9 11 14 11C18.1 11 21.5 14.2 21.5 18.5H6.5Z" stroke="#007a36" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
-          <line x1="4.5" y1="21.2" x2="23.5" y2="21.2" stroke="#007a36" stroke-width="2" stroke-linecap="round"/>
-          <line x1="11" y1="14.5" x2="11" y2="16.5" stroke="#ea580c" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="14" y1="14" x2="14" y2="16.5" stroke="#ea580c" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="17" y1="14.5" x2="17" y2="16.5" stroke="#ea580c" stroke-width="1.5" stroke-linecap="round"/>
+        "svg": """<svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18.5 7.5C20.2 9.4 17.1 11.2 18.8 13" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="18" cy="14.5" r="2.1" fill="#ffffff"/>
+          <path d="M7.5 23.5C7.5 17.8 12.2 13.8 18 13.8C23.8 13.8 28.5 17.8 28.5 23.5H7.5Z" fill="#ffffff"/>
+          <path d="M12.2 21.2C12.8 18.8 14.5 17 16.8 16.3" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="5" y="24.5" width="26" height="3.2" rx="1.6" fill="#ffffff"/>
         </svg>""",
     },
     {
@@ -63,13 +62,14 @@ SERVICES = [
         "category": "delivery",
         "base_fare": 2000,
         "per_km": 500,
-        "badge_bg": "#f3f6f4",
+        "badge_bg": "linear-gradient(135deg, #10b981, #0d9488)",
         "show_label": False,
-        "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10.5 9.5V7.5C10.5 5.6 12 4.2 14 4.2C16 4.2 17.5 5.6 17.5 7.5V9.5" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M6.8 9.5H21.2L22.3 22.8H5.7L6.8 9.5Z" stroke="#007a36" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
-          <line x1="14" y1="13.5" x2="14" y2="18.5" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
-          <line x1="11.5" y1="16" x2="16.5" y2="16" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
+        "svg": """<svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13 12.5V9.8C13 7 15.2 5 18 5C20.8 5 23 7 23 9.8V12.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M8.5 12.5H27.5L29 29.5H7L8.5 12.5Z" fill="#ffffff"/>
+          <path d="M12.5 17.5H14.5L15.6 22.8H22.2L23.4 18.6H15" stroke="#0d9488" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16.5" cy="25.2" r="1.2" fill="#0d9488"/>
+          <circle cx="21.5" cy="25.2" r="1.2" fill="#0d9488"/>
         </svg>""",
     },
 ]
@@ -315,33 +315,38 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .card h3 { margin: 0 0 14px; font-size: 15px; font-weight: 800; }
 
-    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
     @media (max-width: 520px) { .service-grid { grid-template-columns: 1fr; } }
     .svc-tile {
-      border: 1.5px solid var(--border); background: var(--panel); border-radius: 16px;
-      padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.16s ease;
+      border: 1.5px solid var(--border); background: var(--panel); border-radius: 18px;
+      padding: 14px 8px; text-align: center; cursor: pointer; transition: 0.16s ease;
     }
     .svc-tile:hover { transform: translateY(-2px); border-color: var(--grab); }
     .svc-tile.active { background: var(--grab-soft); border-color: var(--grab); box-shadow: 0 6px 16px rgba(0, 177, 79, 0.14); }
     .svc-icon {
-      width: 46px; height: 46px; margin: 0 auto 7px; border-radius: 13px;
-      display: grid; place-items: center; border: 1px solid var(--border);
+      width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 16px;
+      display: grid; place-items: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
     }
-    .svc-tile strong { display: block; font-size: 14px; font-weight: 800; }
+    .svc-tile strong { display: block; font-size: 13px; font-weight: 800; margin-top: 2px; }
 
     .pay-logo-strip {
-      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+      display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px;
     }
     .pay-logo-badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      border: 1px solid transparent;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
-    .pay-dot {
-      width: 14px; height: 14px; border-radius: 50%; display: inline-grid; place-items: center;
-      font-size: 8px; font-weight: 900; color: #fff;
+    .pay-icon-box {
+      width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center;
+      background: #ffffff; flex-shrink: 0;
     }
     .lbl-with-logo { display: flex; align-items: center; gap: 6px; margin-top: 9px; margin-bottom: 4px; font-size: 12px; font-weight: 700; }
+    .pay-dot {
+      width: 15px; height: 15px; border-radius: 4px; display: inline-grid; place-items: center;
+      font-size: 9px; font-weight: 900; color: #fff;
+    }
 
     .flow-panel {
       margin-top: 12px; padding: 14px; border-radius: 16px;
@@ -792,19 +797,43 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     const SERVER_ADMIN_PIN = "{{ admin_pin }}";
 
     const PAY_META = {
-      "KPay":     { code: "K",  bg: "#0056d2", fg: "#ffffff", pillBg: "#0056d2", pillFg: "#ffffff" },
-      "WavePay":  { code: "W",  bg: "#111111", fg: "#ffd400", pillBg: "#ffd400", pillFg: "#111111" },
-      "AYA Pay":  { code: "A",  bg: "#ffffff", fg: "#d32f2f", pillBg: "#d32f2f", pillFg: "#ffffff" },
-      "CB Pay":   { code: "CB", bg: "#ffffff", fg: "#1565c0", pillBg: "#1565c0", pillFg: "#ffffff" },
-      "KBZ Bank": { code: "KB", bg: "#ffffff", fg: "#0056d2", pillBg: "#0056d2", pillFg: "#ffffff" },
-      "AYA Bank": { code: "AY", bg: "#ffffff", fg: "#b71c1c", pillBg: "#b71c1c", pillFg: "#ffffff" },
-      "CB Bank":  { code: "CB", bg: "#ffffff", fg: "#0d47a1", pillBg: "#0d47a1", pillFg: "#ffffff" },
-      "Cash":     { code: "MM", bg: "#ffffff", fg: "#008c3e", pillBg: "#008c3e", pillFg: "#ffffff" }
+      "KPay": {
+        pillBg: "#0056d2", pillFg: "#ffffff",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect width="16" height="16" rx="3" fill="#0056d2"/><text x="8" y="11.5" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">K</text></svg>`
+      },
+      "WavePay": {
+        pillBg: "#ffd400", pillFg: "#111827",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" fill="#0284c7"/><path d="M4.5 9.2C5.8 6.5 8.5 6 11.5 8" stroke="#ffd400" stroke-width="1.8" stroke-linecap="round"/></svg>`
+      },
+      "AYA Pay": {
+        pillBg: "#d32f2f", pillFg: "#ffffff",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 13L8 3L13 13H10.5L8 8L5.5 13H3Z" fill="#d32f2f"/></svg>`
+      },
+      "CB Pay": {
+        pillBg: "#1565c0", pillFg: "#ffffff",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 11C4.5 6.5 11.5 6.5 13.5 11" stroke="#facc15" stroke-width="2"/><path d="M4.5 11.5C6 8.5 10 8.5 11.5 11.5" stroke="#1565c0" stroke-width="2"/></svg>`
+      },
+      "KBZ Bank": {
+        pillBg: "#0047ab", pillFg: "#ffffff",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2.2L13.5 13H2.5L8 2.2Z" stroke="#0047ab" stroke-width="1.8" fill="none"/><path d="M8 6.2L10.6 11.5H5.4L8 6.2Z" fill="#d32f2f"/></svg>`
+      },
+      "AYA Bank": {
+        pillBg: "#b71c1c", pillFg: "#ffffff",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" fill="#b71c1c"/><path d="M4.5 11L8 4.8L11.5 11" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`
+      },
+      "CB Bank": {
+        pillBg: "#0d47a1", pillFg: "#ffffff",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 11C4.5 6.5 11.5 6.5 13.5 11" stroke="#facc15" stroke-width="2"/><path d="M4.5 11.5C6 8.5 10 8.5 11.5 11.5" stroke="#0d47a1" stroke-width="2"/></svg>`
+      },
+      "Cash": {
+        pillBg: "#008c3e", pillFg: "#ffffff",
+        svg: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="4" width="13" height="8" rx="1.5" stroke="#008c3e" stroke-width="1.6"/><circle cx="8" cy="8" r="1.8" fill="#008c3e"/></svg>`
+      }
     };
 
     function renderPayLogoBadge(ch) {
-      const m = PAY_META[ch] || { code: "P", bg: "#fff", fg: "#008c3e", pillBg: "#008c3e", pillFg: "#fff" };
-      return `<span class="pay-logo-badge" style="background:${m.pillBg};color:${m.pillFg};"><span class="pay-dot" style="background:${m.bg};color:${m.fg};">${m.code}</span><span>${ch}</span></span>`;
+      const m = PAY_META[ch] || { pillBg: "#008c3e", pillFg: "#ffffff", svg: "" };
+      return `<span class="pay-logo-badge" style="background:${m.pillBg};color:${m.pillFg};"><span class="pay-icon-box">${m.svg}</span><span>${ch}</span></span>`;
     }
 
     function initPayLogoStrip() {
