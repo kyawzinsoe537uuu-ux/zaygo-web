@@ -19,9 +19,60 @@ COMMISSION_RATE = 0.15
 OTP_STORE = {}
 
 SERVICES = [
-    {"id": "taxi", "name": "TAXI", "title": "SwiftGo TAXI", "category": "taxi", "code": "TX", "my_label": "တက္ကစီ ခရီးစဉ်", "en_label": "Taxi Trip", "base_fare": 3000, "per_km": 800},
-    {"id": "food", "name": "Food", "title": "SwiftGo Food", "category": "delivery", "code": "FD", "my_label": "စားသောက်ဆိုင် ပို့ဆောင်ရေး", "en_label": "Food Delivery", "base_fare": 2500, "per_km": 600},
-    {"id": "mart", "name": "Mart", "title": "SwiftGo Mart", "category": "delivery", "code": "MT", "my_label": "ကုန်ခြောက် / ဆေးဆိုင် ပို့ဆောင်ရေး", "en_label": "Mart & Pharmacy", "base_fare": 2000, "per_km": 500},
+    {
+        "id": "taxi",
+        "name": "TAXI",
+        "title": "SwiftGo TAXI",
+        "category": "taxi",
+        "my_label": "တက္ကစီ ခရီးစဉ်",
+        "en_label": "Taxi Trip",
+        "base_fare": 3000,
+        "per_km": 800,
+        "badge_bg": "#fef3c7",
+        "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="9" y="4" width="10" height="4" rx="1.5" fill="#f59e0b"/>
+          <path d="M5 18L7.2 10.5C7.6 9.3 8.7 8.5 10 8.5H18C19.3 8.5 20.4 9.3 20.8 10.5L23 18V22H20.5V20.5H7.5V22H5V18Z" fill="#00b14f" stroke="#006b2f" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M8.5 11.5H19.5L20.7 15H7.3L8.5 11.5Z" fill="#e6f8ee"/>
+          <circle cx="8.5" cy="17.8" r="1.6" fill="#fbbf24"/>
+          <circle cx="19.5" cy="17.8" r="1.6" fill="#fbbf24"/>
+          <rect x="11.5" y="17.1" width="5" height="1.4" rx="0.7" fill="#1c1e1d"/>
+        </svg>""",
+    },
+    {
+        "id": "food",
+        "name": "Food",
+        "title": "SwiftGo Food",
+        "category": "delivery",
+        "my_label": "စားသောက်ဆိုင် ပို့ဆောင်ရေး",
+        "en_label": "Food Delivery",
+        "base_fare": 2500,
+        "per_km": 600,
+        "badge_bg": "#ffedd5",
+        "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 5.5C15.2 7.2 12.8 8.8 14 10.5" stroke="#f97316" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="14" cy="11.5" r="1.5" fill="#f97316"/>
+          <path d="M6 19.5C6 15.1 9.6 12 14 12C18.4 12 22 15.1 22 19.5H6Z" fill="#00b14f" stroke="#006b2f" stroke-width="1.4"/>
+          <rect x="4" y="19.5" width="20" height="3" rx="1.5" fill="#f97316"/>
+          <path d="M11.5 15V18M14 15V18M16.5 15V18" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>""",
+    },
+    {
+        "id": "mart",
+        "name": "Mart",
+        "title": "SwiftGo Mart",
+        "category": "delivery",
+        "my_label": "ကုန်ခြောက် / ဆေးဆိုင် ပို့ဆောင်ရေး",
+        "en_label": "Mart & Pharmacy",
+        "base_fare": 2000,
+        "per_km": 500,
+        "badge_bg": "#dcfce7",
+        "svg": """<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10.5 9.5V7.5C10.5 5.6 12 4 14 4C16 4 17.5 5.6 17.5 7.5V9.5" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M6.5 9.5H21.5L22.8 23.5H5.2L6.5 9.5Z" fill="#00b14f" stroke="#006b2f" stroke-width="1.4" stroke-linejoin="round"/>
+          <rect x="9.5" y="13.5" width="9" height="6.5" rx="1.5" fill="#ffffff"/>
+          <path d="M14 15V18.5M12.25 16.75H15.75" stroke="#0d9488" stroke-width="2" stroke-linecap="round"/>
+        </svg>""",
+    },
 ]
 
 PAYMENT_CHANNELS = ["KPay", "WavePay", "AYA Pay", "CB Pay", "KBZ Bank", "AYA Bank", "CB Bank", "Cash"]
@@ -259,9 +310,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .svc-tile.active { background: var(--grab-soft); border-color: var(--grab); }
     .svc-icon {
-      width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 14px; background: var(--card);
+      width: 46px; height: 46px; margin: 0 auto 6px; border-radius: 14px;
       display: grid; place-items: center; border: 1px solid var(--border);
-      font-weight: 900; font-size: 13px; letter-spacing: 0.5px; color: var(--grab-dark);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
     }
     .svc-tile strong { display: block; font-size: 13px; color: var(--text); }
     .svc-tile small { font-size: 10px; color: var(--muted); }
@@ -440,7 +491,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
                     data-title="{{ s.title }}"
                     data-my="{{ s.my_label }}" data-en="{{ s.en_label }}"
                     data-base="{{ s.base_fare }}" data-km="{{ s.per_km }}">
-              <div class="svc-icon">{{ s.code }}</div>
+              <div class="svc-icon" style="background:{{ s.badge_bg }};">{{ s.svg | safe }}</div>
               <strong>{{ s.name }}</strong>
               <small class="svc-sub">{{ s.my_label }}</small>
             </button>
