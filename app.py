@@ -49,6 +49,9 @@ def send_telegram_alert(text):
 @app.route("/")
 def index():
     orders = load_orders()
+    template_path = os.path.join(app.root_path, "templates", "index.html")
+    if not os.path.exists(template_path):
+        return "templates/index.html not found in repository.", 500
     return render_template(
         "index.html",
         services=SERVICES,
