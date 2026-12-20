@@ -1,6 +1,7 @@
 import os
 import json
 import random
+import math
 import urllib.request
 import urllib.parse
 from datetime import datetime
@@ -23,17 +24,101 @@ SERVICES = [
     {"id": "express", "name": "Express", "title": "SwiftGo Express", "category": "delivery", "icon": "📦", "label": "ပါဆယ်ပို့ဆောင်ရေး", "base_fare": 2200, "per_km": 550},
 ]
 
-PAYMENT_OPTIONS = [
-    {"value": "ငွေသား (နေရာရောက်မှပေး)", "label": "ငွေသား — နေရာရောက်မှပေးမည် (Auto)", "channel": "Cash", "driver_linked": False},
-    {"value": "KPay (နေရာရောက်မှပေး)", "label": "KPay — နေရာရောက်မှပေးမည် (Auto)", "channel": "KPay", "driver_linked": False},
-    {"value": "WavePay (နေရာရောက်မှပေး)", "label": "WavePay — နေရာရောက်မှပေးမည် (Auto)", "channel": "WavePay", "driver_linked": False},
-    {"value": "KPay (Driver Linked)", "label": "KPay — ကားသမား Payment နှင့် ချိတ်ဆက်ပြီး", "channel": "KPay", "driver_linked": True},
-    {"value": "WavePay (Driver Linked)", "label": "WavePay — ကားသမား Payment နှင့် ချိတ်ဆက်ပြီး", "channel": "WavePay", "driver_linked": True},
-    {"value": "AYA Pay (Driver Linked)", "label": "AYA Pay — ကားသမား Payment နှင့် ချိတ်ဆက်ပြီး", "channel": "AYA Pay", "driver_linked": True},
-    {"value": "CB Pay (Driver Linked)", "label": "CB Pay — ကားသမား Payment နှင့် ချိတ်ဆက်ပြီး", "channel": "CB Pay", "driver_linked": True},
-    {"value": "KBZ Bank (Driver Linked)", "label": "KBZ Bank — ကားသမား ဘဏ်နှင့် ချိတ်ဆက်ပြီး", "channel": "KBZ Bank", "driver_linked": True},
-    {"value": "AYA Bank (Driver Linked)", "label": "AYA Bank — ကားသမား ဘဏ်နှင့် ချိတ်ဆက်ပြီး", "channel": "AYA Bank", "driver_linked": True},
-    {"value": "CB Bank (Driver Linked)", "label": "CB Bank — ကားသမား ဘဏ်နှင့် ချိတ်ဆက်ပြီး", "channel": "CB Bank", "driver_linked": True},
+PAYMENT_CHANNELS = ["KPay", "WavePay", "AYA Pay", "CB Pay", "KBZ Bank", "AYA Bank", "CB Bank", "Cash"]
+
+DEFAULT_DRIVERS = [
+    {
+        "id": "drv_1",
+        "role": "driver",
+        "name": "Driver Alpha",
+        "phone": "09880163068",
+        "email": "driver1@swiftgo.app",
+        "address": "Yangon",
+        "nrc": "12/OKK(N)000001",
+        "photo_data": "",
+        "lat": 16.842,
+        "lng": 96.178,
+        "vehicle": "Car",
+        "payments": {
+            "KPay": "09880163068",
+            "WavePay": "09880163068",
+            "AYA Pay": "09880163068",
+            "CB Pay": "09880163068",
+            "KBZ Bank": "KBZ-001",
+            "AYA Bank": "AYA-001",
+            "CB Bank": "CB-001",
+            "Cash": "Cash",
+        },
+    },
+    {
+        "id": "drv_2",
+        "role": "driver",
+        "name": "Driver Beta",
+        "phone": "09770001102",
+        "email": "driver2@swiftgo.app",
+        "address": "Yangon",
+        "nrc": "12/TGG(N)000002",
+        "photo_data": "",
+        "lat": 16.828,
+        "lng": 96.166,
+        "vehicle": "Car",
+        "payments": {
+            "KPay": "09770001102",
+            "WavePay": "09770001102",
+            "AYA Pay": "09770001102",
+            "CB Pay": "09770001102",
+            "KBZ Bank": "KBZ-002",
+            "AYA Bank": "AYA-002",
+            "CB Bank": "CB-002",
+            "Cash": "Cash",
+        },
+    },
+    {
+        "id": "drv_3",
+        "role": "driver",
+        "name": "Driver Gamma",
+        "phone": "09770001103",
+        "email": "driver3@swiftgo.app",
+        "address": "Yangon",
+        "nrc": "12/SCL(N)000003",
+        "photo_data": "",
+        "lat": 16.805,
+        "lng": 96.155,
+        "vehicle": "Bike",
+        "payments": {
+            "KPay": "09770001103",
+            "WavePay": "09770001103",
+            "AYA Pay": "09770001103",
+            "CB Pay": "09770001103",
+            "KBZ Bank": "KBZ-003",
+            "AYA Bank": "AYA-003",
+            "CB Bank": "CB-003",
+            "Cash": "Cash",
+        },
+    },
+    {
+        "id": "drv_4",
+        "role": "driver",
+        "name": "Driver Delta",
+        "phone": "09770001104",
+        "email": "driver4@swiftgo.app",
+        "address": "Yangon",
+        "nrc": "12/MGD(N)000004",
+        "photo_data": "",
+        "lat": 16.782,
+        "lng": 96.158,
+        "vehicle": "Car",
+        "payments": {
+            "KPay": "09770001104",
+            "WavePay": "09770001104",
+            "AYA Pay": "09770001104",
+            "CB Pay": "09770001104",
+            "KBZ Bank": "KBZ-004",
+            "AYA Bank": "AYA-004",
+            "CB Bank": "CB-004",
+            "Cash": "Cash",
+        },
+    },
 ]
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
@@ -57,178 +142,129 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
+    .logo-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-img {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      object-fit: cover;
-      background: #fff;
-      padding: 2px;
+      width: 42px; height: 42px; border-radius: 10px;
+      object-fit: cover; background: #fff; padding: 2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .logo-fallback {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #fff; color: var(--grab-dark);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 20px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
 
     #authGate {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: linear-gradient(160deg, #00b14f 0%, #007d37 52%, #f3f5f4 52%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(160deg, #00b14f 0%, #007d37 45%, #f3f5f4 45%);
     }
     .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 22px;
-      padding: 28px 24px;
+      width: 100%; max-width: 480px; background: #fff; border-radius: 22px; padding: 24px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
     }
-    .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-    .auth-logo h2 { margin: 0; font-size: 24px; color: var(--grab-dark); }
-    .auth-sub { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    .auth-card h2 { margin: 0; font-size: 22px; color: var(--grab-dark); }
+    .auth-sub { margin: 6px 0 14px; color: var(--muted); font-size: 13px; }
+    .role-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .role-btn {
+      padding: 10px; border-radius: 12px; border: 2px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .role-btn.active { border-color: var(--grab); background: var(--grab-soft); color: var(--grab-dark); }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #f1f4f2; padding: 4px; border-radius: 12px; margin-bottom: 16px;
+      background: #f1f4f2; padding: 4px; border-radius: 12px; margin-bottom: 12px;
     }
     .auth-tab {
-      border: none; background: transparent; padding: 10px;
-      border-radius: 9px; font-weight: 700; font-size: 13px;
-      color: var(--muted); cursor: pointer;
+      border: none; background: transparent; padding: 9px; border-radius: 9px;
+      font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer;
     }
     .auth-tab.active { background: #fff; color: var(--grab-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .otp-banner {
-      display: none;
-      margin-top: 10px;
-      background: #fff8e1;
-      border: 1px dashed #f5b400;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 13px;
-      color: #7c5800;
-      text-align: center;
-      font-weight: 700;
+      display: none; margin-top: 8px; background: #fff8e1; border: 1px dashed #f5b400;
+      border-radius: 10px; padding: 8px; font-size: 12px; color: #7c5800; text-align: center; font-weight: 700;
     }
     .btn-primary {
-      width: 100%; border: none; border-radius: 12px;
-      background: var(--grab); color: #fff;
-      padding: 13px; font-size: 15px; font-weight: 700;
-      cursor: pointer; margin-top: 12px;
+      width: 100%; border: none; border-radius: 12px; background: var(--grab); color: #fff;
+      padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px;
     }
     .btn-primary:hover { background: var(--grab-dark); }
     .btn-outline {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 12px;
-      background: #fff; color: var(--text);
-      padding: 12px; font-size: 14px; font-weight: 700;
-      cursor: pointer; margin-top: 10px;
+      width: 100%; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; color: var(--text);
+      padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px;
     }
+    .btn-sm {
+      padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-accept { background: var(--grab); color: #fff; }
+    .btn-next { background: #eef2ef; color: var(--text); }
 
     #mainApp { display: none; }
     .app-header {
-      background: linear-gradient(135deg, var(--grab), var(--grab-dark));
-      color: #fff;
-      padding: 16px 20px 26px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
+      background: linear-gradient(135deg, var(--grab), var(--grab-dark)); color: #fff;
+      padding: 16px 20px 22px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
     }
     .header-top {
-      max-width: 1080px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center;
+      max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
     .brand h1 { margin: 0; font-size: 20px; }
     .brand small { display: block; opacity: 0.9; font-size: 11px; }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
-      border: 1px solid rgba(255,255,255,0.65);
-      background: transparent; color: #fff;
-      padding: 6px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.65); background: transparent; color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .pill-btn.active { background: #fff; color: var(--grab-dark); }
 
     .container {
-      max-width: 1080px; margin: 16px auto 30px; padding: 0 16px;
-      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px;
+      max-width: 1140px; margin: 16px auto 30px; padding: 0 16px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px;
     }
-    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+    @media (max-width: 880px) { .container { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.04);
-      margin-bottom: 16px;
+      background: var(--card); border-radius: 18px; padding: 18px;
+      border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.04); margin-bottom: 16px;
     }
     .card h3 { margin: 0 0 12px; font-size: 15px; }
 
-    .service-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-      margin-bottom: 12px;
-    }
+    .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     @media (max-width: 520px) { .service-grid { grid-template-columns: repeat(2, 1fr); } }
     .svc-tile {
-      border: 2px solid transparent;
-      background: #f6f8f7;
-      border-radius: 16px;
-      padding: 12px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: 0.15s ease;
+      border: 2px solid transparent; background: #f6f8f7; border-radius: 16px;
+      padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.15s ease;
     }
-    .svc-tile.active {
-      background: var(--grab-soft);
-      border-color: var(--grab);
-    }
+    .svc-tile.active { background: var(--grab-soft); border-color: var(--grab); }
     .svc-icon {
-      width: 44px; height: 44px; margin: 0 auto 6px;
-      border-radius: 14px; background: #fff;
-      display: grid; place-items: center;
-      font-size: 22px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 14px; background: #fff;
+      display: grid; place-items: center; font-size: 22px; box-shadow: 0 3px 10px rgba(0,0,0,0.06);
     }
     .svc-tile strong { display: block; font-size: 13px; color: var(--text); }
     .svc-tile small { font-size: 10px; color: var(--muted); }
 
     .flow-panel {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background: #fafcfb;
+      margin-top: 12px; padding: 14px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: #fafcfb;
     }
-    .flow-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--grab-dark);
-      margin-bottom: 8px;
-    }
+    .flow-title { font-size: 13px; font-weight: 800; color: var(--grab-dark); margin-bottom: 8px; }
 
-    label { display: block; font-size: 12px; font-weight: 700; margin-top: 10px; margin-bottom: 4px; color: #313b35; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-top: 8px; margin-bottom: 4px; color: #313b35; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 14px; background: #fff;
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 13px; background: #fff;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--grab); }
-    #map { height: 290px; border-radius: 14px; border: 1px solid var(--border); }
+    #map { height: 280px; border-radius: 14px; border: 1px solid var(--border); }
 
     .pay-info {
-      margin-top: 8px;
-      background: #f4fbf6;
-      border: 1px solid #ccefd8;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
+      margin-top: 8px; background: #f4fbf6; border: 1px solid #ccefd8;
+      border-radius: 10px; padding: 10px 12px; font-size: 12px;
     }
     .fare-box {
-      background: var(--grab-soft);
-      border: 1.5px solid #b5ebc9;
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--grab-soft); border: 1.5px solid #b5ebc9; border-radius: 14px;
+      padding: 14px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .fare-box strong { font-size: 20px; color: var(--grab-dark); }
 
@@ -236,31 +272,42 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     body.driver-mode .driver-only { display: block; }
     body.driver-mode .customer-only { display: none; }
     .driver-box {
-      margin-top: 10px;
-      background: #f0f9ff;
-      border: 1px solid #bae0fd;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
+      margin-top: 10px; background: #f0f9ff; border: 1px solid #bae0fd;
+      border-radius: 12px; padding: 12px; font-size: 13px;
     }
     .driver-box .row { display: flex; justify-content: space-between; padding: 4px 0; }
     .driver-box .cut { color: #c0392b; font-weight: 600; }
     .driver-box .net { border-top: 1px dashed #8cc5f2; margin-top: 6px; padding-top: 6px; color: var(--grab-dark); font-weight: 700; font-size: 14px; }
 
+    .dispatch-box {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: #fffbeb; border: 1px solid #fde68a; font-size: 12px;
+    }
     .order-item { border-bottom: 1px solid #eef2ef; padding: 10px 0; font-size: 13px; }
     .order-item:last-child { border-bottom: none; }
     .badge { background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .wallet-grid { grid-template-columns: 1fr; } }
+    .preview-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); margin-top: 6px; display: none; }
   </style>
 </head>
 <body>
 
   <div id="authGate">
     <div class="auth-card">
-      <div class="auth-logo">
-        <img src="/static/logo.png" alt="SwiftGo" class="logo-img" />
+      <div class="logo-wrap">
+        <img src="/static/logo.png" alt="SwiftGo" class="logo-img"
+             onerror="this.style.display='none'; document.getElementById('authFb').style.display='grid';" />
+        <div id="authFb" class="logo-fallback" style="display:none;">S</div>
         <h2>SwiftGo</h2>
       </div>
-      <p class="auth-sub">အကောင့်ဖွင့်ပြီး ဖုန်း OTP (သို့) Gmail ဖြင့် ချိတ်ဆက်ဝင်ရောက်ပါ။</p>
+      <p class="auth-sub">အကောင့်ဖွင့်ရန် အမျိုးအစား (Customer / Driver) ရွေးချယ်ပြီး Form ဖြည့်ပါ။</p>
+
+      <div class="role-row">
+        <button type="button" class="role-btn active" id="roleCustomerBtn" onclick="setRegRole('customer')">Customer Account</button>
+        <button type="button" class="role-btn" id="roleDriverBtn" onclick="setRegRole('driver')">Driver Account</button>
+      </div>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabPhone" onclick="switchAuthTab('phone')">📱 ဖုန်းနံပါတ် + OTP</button>
@@ -269,29 +316,45 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
       <div id="phoneAuthBox">
         <label>ဖုန်းနံပါတ်</label>
-        <input id="authPhone" placeholder="09xxxxxxxxx" />
+        <input id="authPhone" />
         <button type="button" class="btn-outline" onclick="requestOtp()">OTP Code ပို့မည်</button>
         <div class="otp-banner" id="otpBanner"></div>
-
-        <div id="otpVerifyArea" style="display:none; margin-top:10px;">
+        <div id="otpVerifyArea" style="display:none; margin-top:8px;">
           <label>ရရှိသော OTP Code (၆ လုံး)</label>
-          <input id="authOtp" placeholder="123456" maxlength="6" />
-          <label>သင့်နာမည်</label>
-          <input id="authPhoneName" placeholder="Name" />
-          <button type="button" class="btn-primary" onclick="verifyOtp()">Code အတည်ပြုပြီး အကောင့်ဝင်မည်</button>
+          <input id="authOtp" maxlength="6" />
+          <button type="button" class="btn-outline" onclick="verifyOtpCode()">OTP အတည်ပြုမည်</button>
         </div>
       </div>
 
       <div id="gmailAuthBox" style="display:none;">
         <label>Gmail လိပ်စာ</label>
-        <input id="authEmail" type="email" placeholder="name@gmail.com" />
-        <label>သင့်နာမည်</label>
-        <input id="authEmailName" placeholder="Name" />
-        <label>ဖုန်းနံပါတ် (ချိတ်ဆက်ထားလိုပါက)</label>
-        <input id="authEmailPhone" placeholder="09xxxxxxxxx" />
-        <button type="button" class="btn-primary" onclick="loginWithGmail()">Gmail ဖြင့် ချိတ်ဆက်ဝင်မည်</button>
+        <input id="authEmail" type="email" />
+        <label>ဖုန်းနံပါတ် (ချိတ်ဆက်ရန်)</label>
+        <input id="authEmailPhone" />
       </div>
 
+      <label>အမည်</label>
+      <input id="regName" />
+
+      <label>မှတ်ပုံတင် (NRC / ID Card အမှတ်)</label>
+      <input id="regNrc" />
+
+      <label>နေရပ်လိပ်စာ</label>
+      <input id="regAddress" />
+
+      <label>ပုံ (Photo)</label>
+      <input id="regPhotoFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+      <img id="regPhotoPreview" class="preview-thumb" alt="Preview" />
+
+      <div id="driverExtraFields" style="display:none; margin-top:8px; padding:10px; border-radius:12px; background:#f6faf7; border:1px solid var(--border);">
+        <div class="flow-title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
+        <label>KPay</label><input id="drvKpay" />
+        <label>WavePay</label><input id="drvWavepay" />
+        <label>AYA Pay / CB Pay</label><input id="drvOtherPay" />
+        <label>ဘဏ်အကောင့် (KBZ / AYA / CB)</label><input id="drvBank" />
+      </div>
+
+      <button type="button" class="btn-primary" onclick="completeRegistration()">အကောင့်ဖွင့်ပြီး ဝင်မည်</button>
       <div id="authMsg" style="margin-top:10px; font-size:13px; font-weight:600; text-align:center;"></div>
     </div>
   </div>
@@ -299,16 +362,18 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <div id="mainApp">
     <div class="app-header">
       <div class="header-top">
-        <div class="brand">
-          <img src="/static/logo.png" alt="SwiftGo" class="logo-img" />
+        <div class="brand logo-wrap">
+          <img src="/static/logo.png" alt="SwiftGo" class="logo-img"
+               onerror="this.style.display='none'; document.getElementById('hdrFb').style.display='grid';" />
+          <div id="hdrFb" class="logo-fallback" style="display:none;">S</div>
           <div>
             <h1>SwiftGo</h1>
-            <small id="userLabel">Welcome</small>
+            <small id="userLabel"></small>
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" class="pill-btn active" id="btnCustomer" onclick="setMode('customer')">ခရီးသည်</button>
-          <button type="button" class="pill-btn" id="btnDriver" onclick="setMode('driver')">ကားသမား</button>
+          <button type="button" class="pill-btn active" id="btnCustomer" onclick="setMode('customer')">Customer View</button>
+          <button type="button" class="pill-btn" id="btnDriver" onclick="setMode('driver')">Driver View</button>
           <button type="button" class="pill-btn" onclick="logout()">ထွက်မည်</button>
         </div>
       </div>
@@ -338,52 +403,66 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           <input id="phone" />
 
           <div class="flow-panel" id="ridePanel">
-            <div class="flow-title">🚗 ကား / ဆိုင်ကယ် ငှားရမ်း / ခရီးစဉ် သီးသန့်</div>
-            <label>ခရီးစတင်မည့်နေရာ (Pickup)</label>
-            <input id="ride_pickup" value="South Okkalapa, Yangon" />
+            <div class="flow-title">🚗 Ride သီးသန့်</div>
+            <label>စတင်ထွက်ခွာမည့်နေရာ (Pickup)</label>
+            <input id="ride_pickup" />
             <label>သွားမည့်နေရာ (Dropoff)</label>
-            <input id="ride_dropoff" value="Sule Pagoda, Yangon" />
-            <label>ခရီးစဉ်မှတ်ချက်</label>
+            <input id="ride_dropoff" />
+            <label>မှတ်ချက်</label>
             <input id="ride_note" />
           </div>
 
           <div class="flow-panel" id="deliveryPanel" style="display:none;">
-            <div class="flow-title" id="deliveryHeading">📦 ပစ္စည်းပို့ဆောင်ရေး သီးသန့်</div>
-            <label>ပစ္စည်းစတင်ထွက်ခွာမည့်နေရာ (Pickup)</label>
-            <input id="deliv_pickup" value="Thingangyun, Yangon" />
+            <div class="flow-title" id="deliveryHeading">📦 Delivery သီးသန့်</div>
+            <label>ပစ္စည်းထွက်ခွာမည့်နေရာ (Pickup)</label>
+            <input id="deliv_pickup" />
             <label>ပစ္စည်းပို့ဆောင်မည့်နေရာ (Dropoff)</label>
-            <input id="deliv_dropoff" value="Sanchaung, Yangon" />
-            <label>ပို့ဆောင်မည့် ပစ္စည်း / မှာယူမှုအသေးစိတ်</label>
+            <input id="deliv_dropoff" />
+            <label>ပို့ဆောင်မည့် ပစ္စည်းအသေးစိတ်</label>
             <textarea id="deliv_note" rows="2"></textarea>
           </div>
 
-          <label>ငွေပေးချေမှုနည်းလမ်း (စလစ် / ဘောင်ချာ တင်စရာမလိုပါ)</label>
-          <select id="payment" onchange="updatePaymentNote()">
-            {% for p in payments %}
-            <option value="{{ p.value }}" data-channel="{{ p.channel }}" data-linked="{{ '1' if p.driver_linked else '0' }}">{{ p.label }}</option>
-            {% endfor %}
-          </select>
-          <div class="pay-info" id="payNote"></div>
+          <div class="flow-panel">
+            <div class="flow-title">💳 ကိုယ်ပိုင် Payment / Bank ချိတ်ဆက်ရန် (စလစ်တင်စရာမလိုပါ)</div>
+            <div class="wallet-grid">
+              <div><label>KPay</label><input id="userKpay" onchange="saveUserPayments()" /></div>
+              <div><label>WavePay</label><input id="userWavepay" onchange="saveUserPayments()" /></div>
+              <div><label>AYA Pay / CB Pay</label><input id="userOtherPay" onchange="saveUserPayments()" /></div>
+              <div><label>Bank Account</label><input id="userBank" onchange="saveUserPayments()" /></div>
+            </div>
+            <label>အသုံးပြုမည့် ငွေပေးချေမှုနည်းလမ်း (Auto)</label>
+            <select id="payment" onchange="updatePaymentNote()">
+              {% for ch in payment_channels %}
+              <option value="{{ ch }}">{{ ch }}</option>
+              {% endfor %}
+            </select>
+            <div class="pay-info" id="payNote"></div>
+          </div>
 
           <div class="fare-box">
             <div>
-              <div>ခန့်မှန်းအကွာအဝေး: <strong id="distText">3.50 km</strong></div>
-              <small style="color:var(--muted);">မြေပုံပေါ်ရှိ Marker နှစ်ခုကို ရွှေ့ကြည့်နိုင်ပါသည်</small>
+              <div>အကွာအဝေး: <strong id="distText">3.50 km</strong></div>
+              <small style="color:var(--muted);">Map Marker နှစ်ခုကို ရွှေ့နိုင်ပါသည်</small>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:11px; color:var(--muted);">ကျသင့်ငွေ (Auto Total)</div>
-              <strong id="fareText">6,500 MMK</strong>
+              <div style="font-size:11px; color:var(--muted);">ကျသင့်ငွေ (Auto)</div>
+              <strong id="fareText">5,800 MMK</strong>
             </div>
           </div>
 
           <div class="driver-box driver-only">
-            <div class="row"><span>ခရီးသည်ထံမှ ကောက်ယူရမည့်ငွေ:</span><strong id="drvTotal">0 MMK</strong></div>
-            <div class="row cut"><span>Admin ဖြတ်ငွေ (ကော်မရှင် {{ commission_pct }}%):</span><span id="drvCut">- 0 MMK</span></div>
-            <div class="row net"><span>သင် (ကားသမား) ရမည့် အသားတင်ငွေ:</span><span id="drvNet">0 MMK</span></div>
+            <div class="row"><span>စုစုပေါင်း:</span><strong id="drvTotal">0 MMK</strong></div>
+            <div class="row cut"><span>Admin ကော်မရှင် ({{ commission_pct }}%):</span><span id="drvCut">- 0 MMK</span></div>
+            <div class="row net"><span>Driver ရမည့်ငွေ:</span><span id="drvNet">0 MMK</span></div>
           </div>
 
-          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">ခရီးစဉ်တောင်းဆိုမည်</button>
+          <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">အနီးအနား ကားခေါ်မည်</button>
           <div id="msg" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
+
+          <div class="dispatch-box" id="dispatchBox" style="display:none;">
+            <div class="flow-title" id="dispatchTitle">Nearby Dispatch Queue</div>
+            <div id="dispatchBody"></div>
+          </div>
         </div>
       </div>
 
@@ -398,15 +477,15 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           <div id="ordersBox">
             {% for o in orders %}
             <div class="order-item">
-              <strong>{{ o.id }}</strong> · <span class="badge">{{ o.status }}</span><br/>
+              <strong>{{ o.id }}</strong> · <span class="badge {% if o.status == 'Accepted' %}badge-ok{% endif %}">{{ o.status }}</span><br/>
               {{ o.service }} — {{ o.customer_name }}<br/>
               <span class="customer-only">ကျသင့်ငွေ: <strong>{{ o.fare_mmk }} MMK</strong></span>
               <div class="driver-only" style="margin-top:4px; background:#f0f9ff; padding:6px 8px; border-radius:6px; border:1px solid #d0e8fc;">
-                ကောက်ယူရန်: <strong>{{ o.fare_mmk }} MMK</strong> |
-                <span style="color:#c0392b;">Admin ဖြတ် ({{ commission_pct }}%): -{{ o.commission_mmk }} MMK</span><br/>
-                <span style="color:#008c3e; font-weight:700;">သင်ရမည့်ငွေ: {{ o.driver_payout_mmk }} MMK</span>
+                စုစုပေါင်း: <strong>{{ o.fare_mmk }} MMK</strong> |
+                <span style="color:#c0392b;">Admin ({{ commission_pct }}%): -{{ o.commission_mmk }} MMK</span><br/>
+                <span style="color:#008c3e; font-weight:700;">Driver ရငွေ: {{ o.driver_payout_mmk }} MMK</span>
               </div>
-              <small style="color:var(--muted);">{{ o.pickup }} ➡️ {{ o.dropoff }} ({{ o.payment }})</small>
+              <small style="color:var(--muted);">{{ o.pickup }} ➡️ {{ o.dropoff }} · {{ o.payment_summary }}</small>
             </div>
             {% else %}
             <div style="color:var(--muted); font-size:13px;">အော်ဒါ မရှိသေးပါ။</div>
@@ -421,6 +500,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <script>
     const COMM_RATE = Number("{{ commission_pct }}") / 100;
     const COMM_PCT = Math.round(COMM_RATE * 100);
+    const DRIVERS_POOL = {{ drivers_json | tojson }};
+
+    let regRole = "customer";
+    let authMethod = "phone";
+    let otpVerified = false;
+    let photoBase64 = "";
+    let currentOrderId = null;
+
     let selectedService = {
       id: "{{ services[0].id }}",
       category: "{{ services[0].category }}",
@@ -434,7 +521,15 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     let map, pickupMarker, dropoffMarker, routeLine;
     let mapInitialized = false;
 
+    function setRegRole(role) {
+      regRole = role;
+      document.getElementById("roleCustomerBtn").classList.toggle("active", role === "customer");
+      document.getElementById("roleDriverBtn").classList.toggle("active", role === "driver");
+      document.getElementById("driverExtraFields").style.display = role === "driver" ? "block" : "none";
+    }
+
     function switchAuthTab(tab) {
+      authMethod = tab;
       document.getElementById("tabPhone").classList.toggle("active", tab === "phone");
       document.getElementById("tabGmail").classList.toggle("active", tab === "gmail");
       document.getElementById("phoneAuthBox").style.display = tab === "phone" ? "block" : "none";
@@ -446,6 +541,19 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       const el = document.getElementById("authMsg");
       el.style.color = isErr ? "#c0392b" : "#008c3e";
       el.textContent = text;
+    }
+
+    function handlePhotoUpload(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        photoBase64 = reader.result;
+        const img = document.getElementById("regPhotoPreview");
+        img.src = photoBase64;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
     }
 
     async function requestOtp() {
@@ -460,34 +568,59 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       if (!data.ok) return showAuthMsg(data.error, true);
       const banner = document.getElementById("otpBanner");
       banner.style.display = "block";
-      banner.textContent = `Demo OTP Code: ${data.demo_otp} (${phone})`;
+      banner.textContent = `OTP Code: ${data.demo_otp}`;
       document.getElementById("otpVerifyArea").style.display = "block";
-      showAuthMsg("OTP Code ပို့ပြီးပါပြီ။", false);
+      showAuthMsg("OTP ပို့ပြီးပါပြီ။", false);
     }
 
-    async function verifyOtp() {
+    async function verifyOtpCode() {
       const phone = document.getElementById("authPhone").value.trim();
       const otp = document.getElementById("authOtp").value.trim();
-      const name = document.getElementById("authPhoneName").value.trim();
-      const res = await fetch("/api/auth/verify-otp", {
+      const res = await fetch("/api/auth/check-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, otp, name })
+        body: JSON.stringify({ phone, otp })
       });
       const data = await res.json();
       if (!data.ok) return showAuthMsg(data.error, true);
-      enterApp(data.user);
+      otpVerified = true;
+      showAuthMsg("OTP အတည်ပြုပြီးပါပြီ။", false);
     }
 
-    async function loginWithGmail() {
-      const email = document.getElementById("authEmail").value.trim();
-      const name = document.getElementById("authEmailName").value.trim();
-      const phone = document.getElementById("authEmailPhone").value.trim();
-      if (!email) return showAuthMsg("Gmail လိပ်စာ ထည့်ပေးပါ။", true);
-      const res = await fetch("/api/auth/gmail", {
+    async function completeRegistration() {
+      const name = document.getElementById("regName").value.trim();
+      const nrc = document.getElementById("regNrc").value.trim();
+      const address = document.getElementById("regAddress").value.trim();
+      const phone = authMethod === "phone"
+        ? document.getElementById("authPhone").value.trim()
+        : document.getElementById("authEmailPhone").value.trim();
+      const email = authMethod === "gmail" ? document.getElementById("authEmail").value.trim() : "";
+
+      if (authMethod === "phone" && !otpVerified) {
+        return showAuthMsg("ဖုန်း OTP အရင်အတည်ပြုပေးပါ။", true);
+      }
+      if (!name || !phone || !nrc || !address) {
+        return showAuthMsg("အမည်၊ ဖုန်း၊ မှတ်ပုံတင်နှင့် နေရပ်လိပ်စာ ပြည့်စုံစွာ ဖြည့်ပေးပါ။", true);
+      }
+
+      const payments = {
+        KPay: document.getElementById("drvKpay").value.trim(),
+        WavePay: document.getElementById("drvWavepay").value.trim(),
+        "AYA Pay": document.getElementById("drvOtherPay").value.trim(),
+        "CB Pay": document.getElementById("drvOtherPay").value.trim(),
+        "KBZ Bank": document.getElementById("drvBank").value.trim(),
+        "AYA Bank": document.getElementById("drvBank").value.trim(),
+        "CB Bank": document.getElementById("drvBank").value.trim(),
+        Cash: "Cash",
+      };
+
+      const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, name, phone })
+        body: JSON.stringify({
+          role: regRole, name, phone, email, nrc, address,
+          photo_data: photoBase64, payments
+        })
       });
       const data = await res.json();
       if (!data.ok) return showAuthMsg(data.error, true);
@@ -498,10 +631,18 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       localStorage.setItem("swiftgo_user", JSON.stringify(user));
       document.getElementById("authGate").style.display = "none";
       document.getElementById("mainApp").style.display = "block";
-      const label = user.email ? `${user.name} (${user.email})` : `${user.name} (${user.phone})`;
-      document.getElementById("userLabel").textContent = label;
-      if (user.name) document.getElementById("customer_name").value = user.name;
-      if (user.phone) document.getElementById("phone").value = user.phone;
+      document.getElementById("userLabel").textContent =
+        `${user.name} · ${(user.role || "customer").toUpperCase()} · NRC: ${user.nrc || "-"}`;
+      document.getElementById("customer_name").value = user.name || "";
+      document.getElementById("phone").value = user.phone || "";
+
+      const up = user.payments || {};
+      document.getElementById("userKpay").value = up.KPay || "";
+      document.getElementById("userWavepay").value = up.WavePay || "";
+      document.getElementById("userOtherPay").value = up["AYA Pay"] || up["CB Pay"] || "";
+      document.getElementById("userBank").value = up["KBZ Bank"] || up["AYA Bank"] || up["CB Bank"] || "";
+
+      setMode(user.role === "driver" ? "driver" : "customer");
       if (!mapInitialized) {
         initMap();
         mapInitialized = true;
@@ -510,6 +651,26 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       }
       syncServicePanel();
       recalcFare();
+    }
+
+    function saveUserPayments() {
+      const raw = localStorage.getItem("swiftgo_user");
+      if (!raw) return;
+      const user = JSON.parse(raw);
+      const other = document.getElementById("userOtherPay").value.trim();
+      const bank = document.getElementById("userBank").value.trim();
+      user.payments = {
+        KPay: document.getElementById("userKpay").value.trim(),
+        WavePay: document.getElementById("userWavepay").value.trim(),
+        "AYA Pay": other,
+        "CB Pay": other,
+        "KBZ Bank": bank,
+        "AYA Bank": bank,
+        "CB Bank": bank,
+        Cash: "Cash",
+      };
+      localStorage.setItem("swiftgo_user", JSON.stringify(user));
+      updatePaymentNote();
     }
 
     function logout() {
@@ -529,21 +690,18 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("ridePanel").style.display = isRide ? "block" : "none";
       document.getElementById("deliveryPanel").style.display = isRide ? "none" : "block";
       document.getElementById("deliveryHeading").textContent = `${selectedService.title} — ${selectedService.label}`;
-      document.getElementById("submitBtn").textContent = isRide ? "ခရီးစဉ်တောင်းဆိုမည်" : "ပစ္စည်းပို့အော်ဒါတင်မည်";
+      document.getElementById("submitBtn").textContent = isRide ? "အနီးအနား ကားခေါ်မည်" : "အနီးအနား ပို့ဆောင်မည်";
     }
 
     function updatePaymentNote() {
-      const sel = document.getElementById("payment");
-      const opt = sel.options[sel.selectedIndex];
-      const channel = opt.dataset.channel || "";
-      const linked = opt.dataset.linked === "1";
-      const noteEl = document.getElementById("payNote");
+      const ch = document.getElementById("payment").value;
+      const raw = localStorage.getItem("swiftgo_user");
+      const user = raw ? JSON.parse(raw) : {};
+      const acc = (user.payments && user.payments[ch]) ? user.payments[ch] : "";
       const fareStr = currentFare.toLocaleString() + " MMK";
-      if (linked) {
-        noteEl.innerHTML = `🔗 <strong>${channel} (ကားသမား Payment/ဘဏ် ချိတ်ဆက်ပြီး)</strong> — စလစ်ထည့်စရာမလိုဘဲ Auto ကျသင့်ငွေ <strong>${fareStr}</strong> ဖြင့် ${channel} သို့ ရှင်းနိုင်ပါသည်။`;
-      } else {
-        noteEl.innerHTML = `📍 <strong>${channel} (နေရာရောက်မှပေး)</strong> — ရောက်တဲ့နေရာမှာ ကျသင့်ငွေ <strong>${fareStr}</strong> ကို Auto ရှင်းရုံပါ။ စလစ်/ဖောင် ထည့်စရာမလိုပါ။`;
-      }
+      document.getElementById("payNote").innerHTML =
+        `<strong>${ch}</strong> · Auto ကျသင့်ငွေ: <strong>${fareStr}</strong>` +
+        (acc ? ` · ချိတ်ထားသော အကောင့်: <strong>${acc}</strong>` : "");
     }
 
     document.querySelectorAll(".svc-tile").forEach(btn => {
@@ -604,18 +762,55 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       updatePaymentNote();
     }
 
+    function renderDispatch(order) {
+      const box = document.getElementById("dispatchBox");
+      const body = document.getElementById("dispatchBody");
+      box.style.display = "block";
+      const list = order.nearby_drivers || [];
+      const idx = order.dispatch_index || 0;
+      const currentDrv = list[idx];
+
+      if (order.status === "Accepted") {
+        body.innerHTML = `<div>Accepted by: <strong>${order.assigned_driver}</strong></div>`;
+        return;
+      }
+      if (!currentDrv) {
+        body.innerHTML = `<div>အနီးအနား ကားများ အားလုံး ကျော်သွားပါပြီ။ ပြန်ခေါ်နိုင်ပါသည်။</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div style="margin-bottom:8px;">
+          Offer (${idx + 1}/${list.length}): <strong>${currentDrv.name}</strong> (${currentDrv.dist_km} km) · ${currentDrv.payment_acc}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-sm btn-accept" onclick="dispatchAction('${order.id}', 'accept')">Accept</button>
+          <button type="button" class="btn-sm btn-next" onclick="dispatchAction('${order.id}', 'next')">Next Driver</button>
+        </div>
+      `;
+    }
+
+    async function dispatchAction(orderId, action) {
+      const res = await fetch("/api/order/dispatch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId, action })
+      });
+      const data = await res.json();
+      if (data.ok) renderDispatch(data.order);
+    }
+
     async function submitOrder() {
       const msgEl = document.getElementById("msg");
       const isRide = selectedService.category === "ride";
-      const pickup = isRide
-        ? document.getElementById("ride_pickup").value
-        : document.getElementById("deliv_pickup").value;
-      const dropoff = isRide
-        ? document.getElementById("ride_dropoff").value
-        : document.getElementById("deliv_dropoff").value;
-      const item_note = isRide
-        ? document.getElementById("ride_note").value
-        : document.getElementById("deliv_note").value;
+      const pickup = isRide ? document.getElementById("ride_pickup").value : document.getElementById("deliv_pickup").value;
+      const dropoff = isRide ? document.getElementById("ride_dropoff").value : document.getElementById("deliv_dropoff").value;
+      const item_note = isRide ? document.getElementById("ride_note").value : document.getElementById("deliv_note").value;
+      const pLat = pickupMarker ? pickupMarker.getLatLng().lat : 16.844;
+      const pLng = pickupMarker ? pickupMarker.getLatLng().lng : 96.182;
+
+      const raw = localStorage.getItem("swiftgo_user");
+      const user = raw ? JSON.parse(raw) : {};
+      const ch = document.getElementById("payment").value;
 
       const res = await fetch("/api/order", {
         method: "POST",
@@ -624,11 +819,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           service_id: selectedService.id,
           customer_name: document.getElementById("customer_name").value,
           phone: document.getElementById("phone").value,
-          pickup,
-          dropoff,
-          item_note,
-          payment: document.getElementById("payment").value,
-          distance_km: currentKm
+          pickup, dropoff, item_note,
+          payment_channel: ch,
+          user_payments: user.payments || {},
+          distance_km: currentKm,
+          pickup_lat: pLat,
+          pickup_lng: pLng
         })
       });
       const data = await res.json();
@@ -637,8 +833,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         msgEl.textContent = data.error;
         return;
       }
+      currentOrderId = data.order.id;
       msgEl.style.color = "#008c3e";
-      msgEl.textContent = `အတည်ပြုပြီးပါပြီ (${data.order.id}) · ${data.order.payment} — ${data.order.fare_mmk.toLocaleString()} MMK`;
+      msgEl.textContent = `${data.order.id} · ${data.order.payment_summary} — ${data.order.fare_mmk.toLocaleString()} MMK`;
+      renderDispatch(data.order);
+
       const box = document.getElementById("ordersBox");
       const div = document.createElement("div");
       div.className = "order-item";
@@ -647,11 +846,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         ${data.order.service} — ${data.order.customer_name}<br/>
         <span class="customer-only">ကျသင့်ငွေ: <strong>${data.order.fare_mmk.toLocaleString()} MMK</strong></span>
         <div class="driver-only" style="margin-top:4px; background:#f0f9ff; padding:6px 8px; border-radius:6px; border:1px solid #d0e8fc;">
-          ကောက်ယူရန်: <strong>${data.order.fare_mmk.toLocaleString()} MMK</strong> |
-          <span style="color:#c0392b;">Admin ဖြတ် (${COMM_PCT}%): -${data.order.commission_mmk.toLocaleString()} MMK</span><br/>
-          <span style="color:#008c3e; font-weight:700;">သင်ရမည့်ငွေ: ${data.order.driver_payout_mmk.toLocaleString()} MMK</span>
+          စုစုပေါင်း: <strong>${data.order.fare_mmk.toLocaleString()} MMK</strong> |
+          <span style="color:#c0392b;">Admin (${COMM_PCT}%): -${data.order.commission_mmk.toLocaleString()} MMK</span><br/>
+          <span style="color:#008c3e; font-weight:700;">Driver ရငွေ: ${data.order.driver_payout_mmk.toLocaleString()} MMK</span>
         </div>
-        <small style="color:var(--muted);">${data.order.pickup} ➡️ ${data.order.dropoff} (${data.order.payment})</small>
+        <small style="color:var(--muted);">${data.order.pickup} ➡️ ${data.order.dropoff} · ${data.order.payment_summary}</small>
       `;
       box.prepend(div);
     }
@@ -685,6 +884,38 @@ def save_json(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def haversine_py(lat1, lng1, lat2, lng2):
+    r = 6371.0
+    dlat = math.radians(lat2 - lat1)
+    dlng = math.radians(lng2 - lng1)
+    a = math.sin(dlat / 2) ** 2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlng / 2) ** 2
+    return round(r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)), 2)
+
+
+def build_nearby_drivers(lat, lng, channel):
+    users = load_json(USERS_FILE)
+    custom_drivers = [u for u in users if u.get("role") == "driver"]
+    pool = []
+    seen_ids = set()
+    for d in DEFAULT_DRIVERS + custom_drivers:
+        did = d.get("id") or d.get("phone")
+        if did in seen_ids:
+            continue
+        seen_ids.add(did)
+        d_lat = float(d.get("lat", 16.825))
+        d_lng = float(d.get("lng", 96.165))
+        dist = haversine_py(lat, lng, d_lat, d_lng)
+        acc = (d.get("payments") or {}).get(channel) or d.get("phone") or channel
+        pool.append({
+            "id": did,
+            "name": d.get("name", "Driver"),
+            "dist_km": dist,
+            "payment_acc": acc,
+        })
+    pool.sort(key=lambda x: x["dist_km"])
+    return pool[:5]
+
+
 def send_telegram_alert(text):
     if not BOT_TOKEN or not ADMIN_CHAT_ID:
         return
@@ -700,10 +931,13 @@ def send_telegram_alert(text):
 @app.route("/")
 def index():
     orders = load_json(ORDERS_FILE)
+    users = load_json(USERS_FILE)
+    custom_drivers = [u for u in users if u.get("role") == "driver"]
     return render_template_string(
         PAGE_TEMPLATE,
         services=SERVICES,
-        payments=PAYMENT_OPTIONS,
+        payment_channels=PAYMENT_CHANNELS,
+        drivers_json=DEFAULT_DRIVERS + custom_drivers,
         orders=list(reversed(orders[-10:])),
         commission_pct=int(COMMISSION_RATE * 100),
     )
@@ -714,44 +948,54 @@ def send_otp():
     data = request.get_json(force=True) or {}
     phone = (data.get("phone") or "").strip()
     if len(phone) < 7:
-        return jsonify({"ok": False, "error": "ဖုန်းနံပါတ် မှန်ကန်စွာ ထည့်ပေးပါ။"}), 400
+        return jsonify({"ok": False, "error": "ဖုန်းနံပါတ် ထည့်ပေးပါ။"}), 400
     otp = str(random.randint(100000, 999999))
     OTP_STORE[phone] = otp
     return jsonify({"ok": True, "demo_otp": otp})
 
 
-@app.route("/api/auth/verify-otp", methods=["POST"])
-def verify_otp():
+@app.route("/api/auth/check-otp", methods=["POST"])
+def check_otp():
     data = request.get_json(force=True) or {}
     phone = (data.get("phone") or "").strip()
     otp = (data.get("otp") or "").strip()
-    name = (data.get("name") or "SwiftGo User").strip()
     if OTP_STORE.get(phone) != otp:
-        return jsonify({"ok": False, "error": "OTP Code မမှန်ပါ။ ပြန်စစ်ပေးပါ။"}), 400
+        return jsonify({"ok": False, "error": "OTP မမှန်ပါ။"}), 400
     OTP_STORE.pop(phone, None)
-    users = load_json(USERS_FILE)
-    user = next((u for u in users if u.get("phone") == phone), None)
-    if not user:
-        user = {"name": name or "SwiftGo User", "phone": phone, "email": ""}
-        users.append(user)
-        save_json(USERS_FILE, users)
-    return jsonify({"ok": True, "user": user})
+    return jsonify({"ok": True})
 
 
-@app.route("/api/auth/gmail", methods=["POST"])
-def gmail_login():
+@app.route("/api/auth/register", methods=["POST"])
+def register_account():
     data = request.get_json(force=True) or {}
-    email = (data.get("email") or "").strip().lower()
+    role = "driver" if data.get("role") == "driver" else "customer"
     name = (data.get("name") or "").strip()
     phone = (data.get("phone") or "").strip()
-    if "@" not in email:
-        return jsonify({"ok": False, "error": "Gmail လိပ်စာ မှန်ကန်စွာ ထည့်ပေးပါ။"}), 400
+    email = (data.get("email") or "").strip().lower()
+    nrc = (data.get("nrc") or "").strip()
+    address = (data.get("address") or "").strip()
+    photo_data = data.get("photo_data") or ""
+    payments = data.get("payments") or {}
+
+    if not name or not phone or not nrc or not address:
+        return jsonify({"ok": False, "error": "အချက်အလက် ပြည့်စုံစွာ ဖြည့်ပေးပါ။"}), 400
+
     users = load_json(USERS_FILE)
-    user = next((u for u in users if u.get("email") == email), None)
-    if not user:
-        user = {"name": name or email.split("@")[0], "email": email, "phone": phone}
-        users.append(user)
-        save_json(USERS_FILE, users)
+    user = {
+        "id": f"usr_{int(datetime.now().timestamp())}",
+        "role": role,
+        "name": name,
+        "phone": phone,
+        "email": email,
+        "nrc": nrc,
+        "address": address,
+        "photo_data": photo_data,
+        "payments": payments,
+        "lat": 16.825,
+        "lng": 96.165,
+    }
+    users.append(user)
+    save_json(USERS_FILE, users)
     return jsonify({"ok": True, "user": user})
 
 
@@ -765,15 +1009,24 @@ def create_order():
     pickup = (data.get("pickup") or "").strip()
     dropoff = (data.get("dropoff") or "").strip()
     item_note = (data.get("item_note") or "").strip()
-    payment = (data.get("payment") or "ငွေသား (နေရာရောက်မှပေး)").strip()
+    channel = (data.get("payment_channel") or "KPay").strip()
+    user_payments = data.get("user_payments") or {}
     distance_km = float(data.get("distance_km") or 2.5)
+    p_lat = float(data.get("pickup_lat") or 16.844)
+    p_lng = float(data.get("pickup_lng") or 96.182)
 
     if not customer_name or not phone:
-        return jsonify({"ok": False, "error": "နာမည်နှင့် ဖုန်းနံပါတ် ထည့်ပေးပါ။"}), 400
+        return jsonify({"ok": False, "error": "အမည်နှင့် ဖုန်းနံပါတ် ထည့်ပေးပါ။"}), 400
 
     fare = int(round(service["base_fare"] + (distance_km * service["per_km"])))
     commission_mmk = int(round(fare * COMMISSION_RATE))
     driver_payout_mmk = fare - commission_mmk
+    nearby = build_nearby_drivers(p_lat, p_lng, channel)
+    first_drv = nearby[0] if nearby else None
+
+    user_acc = user_payments.get(channel) or ""
+    drv_acc = first_drv["payment_acc"] if first_drv else ""
+    payment_summary = f"{channel}" + (f" (User: {user_acc})" if user_acc else "") + (f" -> {drv_acc}" if drv_acc else "")
 
     order = {
         "id": f"SG-{int(datetime.now().timestamp())}",
@@ -788,8 +1041,12 @@ def create_order():
         "fare_mmk": fare,
         "commission_mmk": commission_mmk,
         "driver_payout_mmk": driver_payout_mmk,
-        "payment": payment,
-        "status": "Pending",
+        "payment_channel": channel,
+        "payment_summary": payment_summary,
+        "nearby_drivers": nearby,
+        "dispatch_index": 0,
+        "assigned_driver": "",
+        "status": "Searching Driver",
     }
     orders = load_json(ORDERS_FILE)
     orders.append(order)
@@ -801,13 +1058,36 @@ def create_order():
         f"အမည်: {order['customer_name']} ({order['phone']})\n"
         f"လမ်းကြောင်း: {order['pickup']} ➡️ {order['dropoff']}\n"
         f"မှတ်ချက်: {order['item_note'] or '-'}\n"
-        f"ငွေရှင်းပုံ: {order['payment']}\n"
+        f"ငွေရှင်းပုံ: {order['payment_summary']}\n"
         f"ကျသင့်ငွေ: {order['fare_mmk']:,} MMK\n"
         f"ကော်မရှင် ({int(COMMISSION_RATE * 100)}%): {order['commission_mmk']:,} MMK\n"
-        f"ဒရိုင်ဘာရငွေ: {order['driver_payout_mmk']:,} MMK"
+        f"Driver ရငွေ: {order['driver_payout_mmk']:,} MMK"
     )
     send_telegram_alert(tg_msg)
     return jsonify({"ok": True, "order": order})
+
+
+@app.route("/api/order/dispatch", methods=["POST"])
+def dispatch_order():
+    data = request.get_json(force=True) or {}
+    order_id = data.get("order_id")
+    action = data.get("action")
+    orders = load_json(ORDERS_FILE)
+    target = next((o for o in orders if o.get("id") == order_id), None)
+    if not target:
+        return jsonify({"ok": False, "error": "Order not found"}), 404
+
+    nearby = target.get("nearby_drivers") or []
+    idx = int(target.get("dispatch_index") or 0)
+
+    if action == "accept" and idx < len(nearby):
+        target["status"] = "Accepted"
+        target["assigned_driver"] = nearby[idx]["name"]
+    elif action == "next":
+        target["dispatch_index"] = idx + 1
+
+    save_json(ORDERS_FILE, orders)
+    return jsonify({"ok": True, "order": target})
 
 
 @app.route("/health")
