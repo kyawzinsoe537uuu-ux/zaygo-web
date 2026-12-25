@@ -27,7 +27,7 @@ SERVICES = [
         "base_fare": 3000,
         "per_km": 800,
         "badge_bg": "linear-gradient(135deg, #22c55e, #059669)",
-        "show_label": False,
+        "show_label": True,
         "svg": """<svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="12.5" y="6.5" width="11" height="4.2" rx="1.8" fill="#111827"/>
           <path d="M13.8 8.6H22.2" stroke="#facc15" stroke-width="1.4" stroke-linecap="round"/>
@@ -63,7 +63,7 @@ SERVICES = [
         "base_fare": 2000,
         "per_km": 500,
         "badge_bg": "linear-gradient(135deg, #10b981, #0d9488)",
-        "show_label": False,
+        "show_label": True,
         "svg": """<svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M13 12.5V9.8C13 7 15.2 5 18 5C20.8 5 23 7 23 9.8V12.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
           <path d="M8.5 12.5H27.5L29 29.5H7L8.5 12.5Z" fill="#ffffff"/>
@@ -292,20 +292,21 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .header-top {
       max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px;
+      flex-wrap: wrap; gap: 12px;
     }
     .brand h1 { margin: 0; font-size: 21px; font-weight: 900; }
     .brand small { display: block; opacity: 0.92; font-size: 11px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .action-group { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); padding: 4px; border-radius: 999px; }
     .pill-btn {
-      border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.10); color: #fff;
-      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .pill-btn.active { background: #fff; color: var(--grab-dark); border-color: #fff; }
 
     .container {
       max-width: 1160px; margin: 18px auto 34px; padding: 0 16px;
-      display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px;
+      display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px; align-items: start;
     }
     @media (max-width: 880px) { .container { grid-template-columns: 1fr; } }
 
@@ -328,7 +329,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       display: grid; place-items: center;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
     }
-    .svc-tile strong { display: block; font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .svc-tile strong { display: block; font-size: 13px; font-weight: 800; margin-top: 2px; color: var(--text); }
 
     .pay-logo-strip {
       display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px;
@@ -360,7 +361,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       border-radius: 12px; font-size: 13px; background: var(--card); color: var(--text);
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--grab); }
-    #map { height: 300px; border-radius: 16px; border: 1px solid var(--border); }
+    #map { height: 320px; border-radius: 16px; border: 1px solid var(--border); background: #e5e7eb; }
 
     .live-banner {
       margin-top: 12px; padding: 14px; border-radius: 16px;
@@ -484,28 +485,28 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
       <div id="phoneAuthBox">
         <label id="t_lbl_phone_auth">ဖုန်းနံပါတ်</label>
-        <input id="authPhone" />
+        <input id="authPhone" placeholder="09xxxxxxxxx" />
         <button type="button" class="btn-outline" id="t_btn_send_otp" onclick="requestOtp()">OTP Code ပို့မည်</button>
         <div class="otp-banner" id="otpBanner"></div>
         <div id="otpVerifyArea" style="display:none; margin-top:8px;">
           <label id="t_lbl_otp_code">OTP Code (6 digits)</label>
-          <input id="authOtp" maxlength="6" />
+          <input id="authOtp" maxlength="6" placeholder="123456" />
           <button type="button" class="btn-outline" id="t_btn_verify_otp" onclick="verifyOtpCode()">OTP အတည်ပြုမည်</button>
         </div>
       </div>
 
       <div id="gmailAuthBox" style="display:none;">
         <label id="t_lbl_email_auth">Gmail လိပ်စာ</label>
-        <input id="authEmail" type="email" />
+        <input id="authEmail" type="email" placeholder="example@gmail.com" />
         <label id="t_lbl_gmail_phone">ဖုန်းနံပါတ်</label>
-        <input id="authEmailPhone" />
+        <input id="authEmailPhone" placeholder="09xxxxxxxxx" />
       </div>
 
       <label id="t_lbl_reg_name">အမည်</label>
-      <input id="regName" />
+      <input id="regName" placeholder="အမည်အပြည့်အစုံ" />
 
       <label id="t_lbl_invite_code">Referral Invite Code (Optional - Bonus Points)</label>
-      <input id="regInviteCode" />
+      <input id="regInviteCode" placeholder="SG-XXXX" />
 
       <div id="driverExtraFields" style="display:none; margin-top:10px; padding:12px; border-radius:14px; background:var(--panel); border:1px solid var(--border);">
         <label id="t_lbl_drv_photo">ယာဉ်မောင်းမျက်နှာပုံ (Driver Photo - မဖြစ်မနေထည့်ရန်)</label>
@@ -513,10 +514,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         <img id="regPhotoPreview" class="preview-thumb" alt="Driver Photo" />
 
         <label id="t_lbl_car_type">ကားအမျိုးအစား (Car Type)</label>
-        <input id="regCarType" />
+        <input id="regCarType" placeholder="ဥပမာ - Toyota Prius" />
 
         <label id="t_lbl_car_plate">ကားနံပါတ် (Car Plate)</label>
-        <input id="regCarPlate" />
+        <input id="regCarPlate" placeholder="ဥပမာ - YGN-7G/1234" />
 
         <label id="t_lbl_reg_nrc">မှတ်ပုံတင် (NRC / ID Card)</label>
         <input id="regNrc" />
@@ -525,9 +526,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         <input id="regAddress" />
 
         <div class="flow-title" style="margin-top:10px;" id="t_drv_pay_title">Driver Payment / Bank ချိတ်ဆက်ရန်</div>
-        <label>KPay</label><input id="drvKpay" />
-        <label>WavePay</label><input id="drvWavepay" />
-        <label>AYA Pay / CB Pay</label><input id="drvOtherPay" />
+        <label>KPay</label><input id="drvKpay" placeholder="09xxxxxxxxx" />
+        <label>WavePay</label><input id="drvWavepay" placeholder="09xxxxxxxxx" />
+        <label>AYA Pay / CB Pay</label><input id="drvOtherPay" placeholder="09xxxxxxxxx" />
         <label id="t_lbl_drv_bank">ဘဏ်အကောင့် (KBZ / AYA / CB)</label><input id="drvBank" />
       </div>
 
@@ -552,13 +553,15 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           <div class="lang-row">
             <button type="button" class="lang-btn active" id="appLangMy" onclick="setLang('my')">မြန်မာ</button>
             <button type="button" class="lang-btn" id="appLangEn" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" onclick="toggleDarkMode()">Dark</button>
           </div>
-          <button type="button" class="pill-btn" onclick="toggleDarkMode()">Dark</button>
-          <button type="button" class="pill-btn active" id="btnCustomer" onclick="setMode('customer')">Customer</button>
-          <button type="button" class="pill-btn" id="btnDriver" onclick="setMode('driver')">Driver</button>
-          <button type="button" class="pill-btn" id="btnAdmin" onclick="openAdminLogin()">Admin</button>
+          <div class="action-group">
+            <button type="button" class="pill-btn active" id="btnCustomer" onclick="setMode('customer')">Customer</button>
+            <button type="button" class="pill-btn" id="btnDriver" onclick="setMode('driver')">Driver</button>
+            <button type="button" class="pill-btn" id="btnAdmin" onclick="openAdminLogin()">Admin</button>
+          </div>
           <button type="button" class="pill-btn non-admin-only" style="background:#dc2626; border-color:#dc2626;" onclick="triggerSos()">SOS</button>
-          <button type="button" class="pill-btn" id="t_btn_logout" onclick="logout()">Logout</button>
+          <button type="button" class="pill-btn" id="t_btn_logout" onclick="logout()">ထွက်မည်</button>
         </div>
       </div>
     </div>
@@ -596,9 +599,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           <div class="flow-panel" id="taxiPanel">
             <div class="flow-title" id="t_taxi_panel">TAXI / တက္ကစီ ခရီးစဉ်</div>
             <label id="t_lbl_taxi_pickup">စတင်ထွက်ခွာမည့်နေရာ (Pickup)</label>
-            <input id="taxi_pickup" />
+            <input id="taxi_pickup" placeholder="စတင်ထွက်ခွာမည့် လိပ်စာထည့်ပါ" />
             <label id="t_lbl_taxi_dropoff">သွားမည့်နေရာ (Dropoff)</label>
-            <input id="taxi_dropoff" />
+            <input id="taxi_dropoff" placeholder="သွားလိုသည့် လိပ်စာထည့်ပါ" />
             <div class="saved-loc-row">
               <button type="button" class="quick-chip" onclick="useSavedLoc('home')">Home</button>
               <button type="button" class="quick-chip" onclick="useSavedLoc('work')">Work</button>
@@ -606,17 +609,17 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
               <button type="button" class="quick-chip" onclick="saveCurrentLoc('work')">Save Work</button>
             </div>
             <label id="t_lbl_taxi_note">မှတ်ချက်</label>
-            <input id="taxi_note" />
+            <input id="taxi_note" placeholder="ယာဉ်မောင်းအတွက် မှတ်ချက် (ရှိလျှင်)" />
           </div>
 
           <div class="flow-panel" id="deliveryPanel" style="display:none;">
             <div class="flow-title" id="deliveryHeading">Delivery</div>
             <label id="t_lbl_deliv_pickup">ပစ္စည်းထွက်ခွာမည့်နေရာ (Pickup)</label>
-            <input id="deliv_pickup" />
+            <input id="deliv_pickup" placeholder="ပစ္စည်းယူရမည့် လိပ်စာ" />
             <label id="t_lbl_deliv_dropoff">ပစ္စည်းပို့ဆောင်မည့်နေရာ (Dropoff)</label>
-            <input id="deliv_dropoff" />
+            <input id="deliv_dropoff" placeholder="ပစ္စည်းပို့ရမည့် လိပ်စာ" />
             <label id="t_lbl_deliv_note">ပစ္စည်းအသေးစိတ်</label>
-            <textarea id="deliv_note" rows="2"></textarea>
+            <textarea id="deliv_note" rows="2" placeholder="ပစ္စည်းအမျိုးအစား / အရေအတွက်"></textarea>
           </div>
 
           <div class="flow-panel">
@@ -625,19 +628,19 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
             <div class="wallet-grid">
               <div>
                 <div class="lbl-with-logo"><span class="pay-dot" style="background:#0056d2;">K</span><span>KPay</span></div>
-                <input id="userKpay" onchange="saveUserPayments()" />
+                <input id="userKpay" placeholder="09xxxxxxxxx" onchange="saveUserPayments()" />
               </div>
               <div>
                 <div class="lbl-with-logo"><span class="pay-dot" style="background:#ffd400;color:#111;">W</span><span>WavePay</span></div>
-                <input id="userWavepay" onchange="saveUserPayments()" />
+                <input id="userWavepay" placeholder="09xxxxxxxxx" onchange="saveUserPayments()" />
               </div>
               <div>
                 <div class="lbl-with-logo"><span class="pay-dot" style="background:#d32f2f;">A</span><span>AYA / CB Pay</span></div>
-                <input id="userOtherPay" onchange="saveUserPayments()" />
+                <input id="userOtherPay" placeholder="09xxxxxxxxx" onchange="saveUserPayments()" />
               </div>
               <div>
                 <div class="lbl-with-logo"><span class="pay-dot" style="background:#008c3e;">B</span><span id="t_lbl_user_bank">ဘဏ်အကောင့်</span></div>
-                <input id="userBank" onchange="saveUserPayments()" />
+                <input id="userBank" placeholder="Account No." onchange="saveUserPayments()" />
               </div>
             </div>
             <label id="t_lbl_pay_method">ငွေပေးချေမှုနည်းလမ်း</label>
@@ -647,7 +650,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
               {% endfor %}
             </select>
             <label id="t_lbl_promo">Promo Code (SWIFT10 / GO500 / REWARD1000)</label>
-            <input id="promoCode" oninput="recalcFare()" />
+            <input id="promoCode" placeholder="Promo Code ထည့်ရန်" oninput="recalcFare()" />
             <div class="pay-info" id="payNote"></div>
           </div>
 
@@ -1300,8 +1303,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     function initMap() {
       map = L.map("map", { attributionControl: false }).setView([16.825, 96.165], 12);
       L.control.attribution({ prefix: false }).addTo(map);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "OpenStreetMap"
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        maxZoom: 19,
+        subdomains: "abcd",
+        attribution: "CARTO"
       }).addTo(map);
       pickupMarker = L.marker([16.844, 96.182], { draggable: true }).addTo(map).bindPopup("Pickup").openPopup();
       dropoffMarker = L.marker([16.775, 96.159], { draggable: true }).addTo(map).bindPopup("Dropoff");
@@ -1310,6 +1315,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       }).addTo(map);
       pickupMarker.on("drag", recalcFare);
       dropoffMarker.on("drag", recalcFare);
+      setTimeout(() => map.invalidateSize(), 250);
     }
 
     function showAssignedDriverCard(drv) {
@@ -1642,255 +1648,4 @@ def build_nearby_drivers(lat, lng, channel):
             "name": d.get("name", "Driver"),
             "car_type": d.get("car_type") or "Standard TAXI",
             "car_plate": d.get("car_plate") or "YGN-0000",
-            "rating": d.get("rating") or 4.8,
-            "photo_data": d.get("photo_data") or "",
-            "dist_km": dist,
-            "lat": d_lat,
-            "lng": d_lng,
-            "payment_acc": acc,
-        })
-    pool.sort(key=lambda x: x["dist_km"])
-    return pool[:5]
-
-
-def send_telegram_alert(text):
-    if not BOT_TOKEN or not ADMIN_CHAT_ID:
-        return
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = urllib.parse.urlencode({"chat_id": ADMIN_CHAT_ID, "text": text}).encode("utf-8")
-    try:
-        req = urllib.request.Request(url, data=payload, method="POST")
-        urllib.request.urlopen(req, timeout=5)
-    except Exception:
-        pass
-
-
-def calc_final_fare(base_fare, per_km, distance_km, promo_code):
-    raw_fare = int(round(base_fare + (distance_km * per_km)))
-    code = (promo_code or "").strip().upper()
-    if code == "SWIFT10":
-        return max(1000, int(round(raw_fare * 0.90)))
-    if code == "GO500":
-        return max(1000, raw_fare - 500)
-    if code == "REWARD1000":
-        return max(1000, raw_fare - 1000)
-    return raw_fare
-
-
-@app.route("/")
-def index():
-    orders = load_json(ORDERS_FILE)
-    users = load_json(USERS_FILE)
-    ordered_list = list(reversed(orders))
-    total_commission = sum(int(o.get("commission_mmk") or 0) for o in orders)
-    total_driver_payout = sum(int(o.get("driver_payout_mmk") or 0) for o in orders)
-    return render_template_string(
-        PAGE_TEMPLATE,
-        services=SERVICES,
-        payment_channels=PAYMENT_CHANNELS,
-        orders=ordered_list[:20],
-        users=list(reversed(users))[:20],
-        total_commission=f"{total_commission:,}",
-        total_driver_payout=f"{total_driver_payout:,}",
-        admin_pin=ADMIN_PIN,
-        commission_pct=int(COMMISSION_RATE * 100),
-    )
-
-
-@app.route("/api/auth/send-otp", methods=["POST"])
-def send_otp():
-    data = request.get_json(force=True) or {}
-    phone = (data.get("phone") or "").strip()
-    if len(phone) < 7:
-        return jsonify({"ok": False, "error": "Invalid phone number."}), 400
-    otp = str(random.randint(100000, 999999))
-    OTP_STORE[phone] = otp
-    return jsonify({"ok": True, "demo_otp": otp})
-
-
-@app.route("/api/auth/check-otp", methods=["POST"])
-def check_otp():
-    data = request.get_json(force=True) or {}
-    phone = (data.get("phone") or "").strip()
-    otp = (data.get("otp") or "").strip()
-    if OTP_STORE.get(phone) != otp:
-        return jsonify({"ok": False, "error": "Invalid OTP."}), 400
-    OTP_STORE.pop(phone, None)
-    return jsonify({"ok": True})
-
-
-@app.route("/api/auth/register", methods=["POST"])
-def register_account():
-    data = request.get_json(force=True) or {}
-    role = "driver" if data.get("role") == "driver" else "customer"
-    name = (data.get("name") or "").strip()
-    phone = (data.get("phone") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    invite_code = (data.get("invite_code") or "").strip().upper()
-    nrc = (data.get("nrc") or "").strip()
-    address = (data.get("address") or "").strip()
-    car_type = (data.get("car_type") or "").strip()
-    car_plate = (data.get("car_plate") or "").strip()
-    photo_data = data.get("photo_data") or ""
-    payments = data.get("payments") or {}
-
-    if not name or not phone:
-        return jsonify({"ok": False, "error": "Name and phone are required."}), 400
-    if role == "driver" and (not photo_data or not car_type or not car_plate):
-        return jsonify({"ok": False, "error": "Driver photo, car type, and car plate are required."}), 400
-
-    users = load_json(USERS_FILE)
-    ref_code = f"SG-{random.randint(1000, 9999)}"
-    points = 100 if invite_code else 50
-
-    user = {
-        "id": f"usr_{int(datetime.now().timestamp())}",
-        "role": role,
-        "name": name,
-        "phone": phone,
-        "email": email,
-        "ref_code": ref_code,
-        "invited_by": invite_code,
-        "points": points,
-        "nrc": nrc,
-        "address": address,
-        "car_type": car_type,
-        "car_plate": car_plate,
-        "photo_data": photo_data,
-        "payments": payments,
-        "lat": 16.825,
-        "lng": 96.165,
-    }
-    users.append(user)
-    save_json(USERS_FILE, users)
-    return jsonify({"ok": True, "user": user})
-
-
-@app.route("/api/order", methods=["POST"])
-def create_order():
-    data = request.get_json(force=True) or {}
-    service_id = data.get("service_id", "taxi")
-    service = next((s for s in SERVICES if s["id"] == service_id), SERVICES[0])
-    customer_name = (data.get("customer_name") or "").strip()
-    phone = (data.get("phone") or "").strip()
-    pickup = (data.get("pickup") or "").strip()
-    dropoff = (data.get("dropoff") or "").strip()
-    item_note = (data.get("item_note") or "").strip()
-    channel = (data.get("payment_channel") or "KPay").strip()
-    user_payments = data.get("user_payments") or {}
-    promo_code = (data.get("promo_code") or "").strip()
-    distance_km = float(data.get("distance_km") or 2.5)
-    p_lat = float(data.get("pickup_lat") or 16.844)
-    p_lng = float(data.get("pickup_lng") or 96.182)
-
-    if not customer_name or not phone:
-        return jsonify({"ok": False, "error": "Name and phone are required."}), 400
-
-    fare = calc_final_fare(service["base_fare"], service["per_km"], distance_km, promo_code)
-    commission_mmk = int(round(fare * COMMISSION_RATE))
-    driver_payout_mmk = fare - commission_mmk
-    nearby = build_nearby_drivers(p_lat, p_lng, channel)
-    first_drv = nearby[0] if nearby else None
-
-    user_acc = user_payments.get(channel) or ""
-    drv_acc = first_drv["payment_acc"] if first_drv else ""
-    payment_summary = f"{channel}" + (f" (User: {user_acc})" if user_acc else "") + (f" -> {drv_acc}" if drv_acc else "")
-
-    order = {
-        "id": f"SG-{int(datetime.now().timestamp())}",
-        "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "service": service["title"],
-        "customer_name": customer_name,
-        "phone": phone,
-        "pickup": pickup,
-        "dropoff": dropoff,
-        "item_note": item_note,
-        "promo_code": promo_code.upper(),
-        "distance_km": round(distance_km, 2),
-        "fare_mmk": fare,
-        "commission_mmk": commission_mmk,
-        "driver_payout_mmk": driver_payout_mmk,
-        "payment_channel": channel,
-        "payment_summary": payment_summary,
-        "nearby_drivers": nearby,
-        "dispatch_index": 0,
-        "assigned_driver": "",
-        "status": "Searching Driver",
-    }
-    orders = load_json(ORDERS_FILE)
-    orders.append(order)
-    save_json(ORDERS_FILE, orders)
-
-    tg_msg = (
-        f"🆕 SwiftGo ({order['id']})\n"
-        f"Service: {order['service']} ({order['distance_km']} km)\n"
-        f"Customer: {order['customer_name']} ({order['phone']})\n"
-        f"Route: {order['pickup']} ➡️ {order['dropoff']}\n"
-        f"Note: {order['item_note'] or '-'}\n"
-        f"Promo: {order['promo_code'] or '-'}\n"
-        f"Payment: {order['payment_summary']}\n"
-        f"Fare: {order['fare_mmk']:,} MMK\n"
-        f"Commission ({int(COMMISSION_RATE * 100)}%): {order['commission_mmk']:,} MMK\n"
-        f"Driver Net: {order['driver_payout_mmk']:,} MMK"
-    )
-    send_telegram_alert(tg_msg)
-    return jsonify({"ok": True, "order": order})
-
-
-@app.route("/api/order/dispatch", methods=["POST"])
-def dispatch_order():
-    data = request.get_json(force=True) or {}
-    order_id = data.get("order_id")
-    action = data.get("action")
-    orders = load_json(ORDERS_FILE)
-    target = next((o for o in orders if o.get("id") == order_id), None)
-    if not target:
-        return jsonify({"ok": False, "error": "Order not found"}), 404
-
-    nearby = target.get("nearby_drivers") or []
-    idx = int(target.get("dispatch_index") or 0)
-
-    if action == "accept" and idx < len(nearby):
-        target["status"] = "Accepted"
-        target["assigned_driver"] = nearby[idx]["name"]
-    elif action == "next":
-        target["dispatch_index"] = idx + 1
-
-    save_json(ORDERS_FILE, orders)
-    return jsonify({"ok": True, "order": target})
-
-
-@app.route("/api/order/status", methods=["POST"])
-def update_order_status():
-    data = request.get_json(force=True) or {}
-    order_id = data.get("order_id")
-    status = (data.get("status") or "").strip()
-    orders = load_json(ORDERS_FILE)
-    target = next((o for o in orders if o.get("id") == order_id), None)
-    if not target:
-        return jsonify({"ok": False, "error": "Order not found"}), 404
-    target["status"] = status
-    save_json(ORDERS_FILE, orders)
-    send_telegram_alert(f"ℹ️ SwiftGo ({order_id}) Status -> {status}")
-    return jsonify({"ok": True, "order": target})
-
-
-@app.route("/api/sos", methods=["POST"])
-def sos_alert():
-    data = request.get_json(force=True) or {}
-    name = data.get("name") or "User"
-    phone = data.get("phone") or ""
-    lat = data.get("lat")
-    lng = data.get("lng")
-    send_telegram_alert(f"🚨 SOS ALERT from {name} ({phone})\nLocation: {lat}, {lng}")
-    return jsonify({"ok": True})
-
-
-@app.route("/health")
-def health():
-    return "OK", 200
-
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+            "rating": d.get("rating") or
